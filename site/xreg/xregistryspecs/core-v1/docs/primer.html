@@ -49,7 +49,7 @@
 <h1 id="xregistry-primer">xRegistry Primer <a class="anchor" href="#xregistry-primer">🔗</a></h1>
 <!-- words: validatecompatibility validateformat -->
 <!-- words: strictvalidation matchversions messageurl -->
-<!-- words: readme standalone upserts -->
+<!-- words: readme standalone upserts maxversions -->
 <!-- no verify-specs -->
 <h2 id="1-abstract">1. Abstract <a class="anchor" href="#1-abstract">🔗</a></h2>
 <p>This non-normative document provides an overview of the <a href="https://github.com/xregistry/spec/blob/main/core/spec.md">xRegistry
@@ -185,6 +185,9 @@ data?</a></li>
 </li>
 <li><a href="#1026-relative-resource-urls-in-the-file-representation">10.26. Relative Resource URLs in the File
 representation</a></li>
+<li><a href="#1027-binary-attributes">10.27. Binary Attributes</a></li>
+<li><a href="#1028-sorting-maps">10.28. Sorting Maps</a></li>
+<li><a href="#1029-maxversions-and-pruning">10.29. MaxVersions and Pruning</a></li>
 </ul>
 </li>
 </ul>
@@ -1231,5 +1234,104 @@ of the files of the repository, is possible. When uploading registry content to
 a server, ensure that all relative URLs are resolved and that the referenced
 documents are included in the upload. Client-side tooling may be able to
 assist with this process.</p>
+<h3 id="1027-binary-attributes">10.27. Binary Attributes <a class="anchor" href="#1027-binary-attributes">🔗</a></h3>
+<p>Rather than defining a mechanism to manage  attributes that contain binary
+data, whether it's a single byte or an array of bytes, the specification
+defines a <code>binary</code> data type which serializes to a base64 encoded string when
+JSON is used. This, however, only dictates how the data appears in &quot;on the
+wire&quot;; how a client or server implementation chooses to store, process or
+expose that data is out of scope for this specification. Note that attributes
+of <code>binary</code> data type are treated as scalar attributes - same as other
+string-derived attributes.</p>
+<h3 id="1028-sorting-maps">10.28. Sorting Maps <a class="anchor" href="#1028-sorting-maps">🔗</a></h3>
+<p>The <a href="./spec.html#sort-flag">sort flag</a> allows for queries of collections to have
+their results sorted based on a specified attribute. Since xRegistry
+collections are represented as maps, which are typically unordered, this may
+seem odd. However, for clarity, the specification requires the map to be
+ordered for a few reasons:</p>
+<ul>
+<li>When <a href="./../../pagination-v1/docs/spec.html">pagination</a> is used, the order of the items in
+the collection must be sorted prior to the set of result pages being
+determined. This ensure that even if each individual page's map was not
+sorted, at least every item in page <code>N</code> would be positioned correctly
+relative to items in page <code>N+1</code>.</li>
+<li>While some JSON processing libraries may not support accessing a map in the
+exact order in which they appeared in the serialization, the specification
+assumes that this is an implementation detail and recommends that the
+serialization of each the map &quot;on the wire&quot; be sorted appropriately such
+that a client that does support direct access to the JSON's ordering can
+process the items in the sorted order without sorting it themselves.</li>
+</ul>
+<h3 id="1029-maxversions-and-pruning">10.29. MaxVersions and Pruning <a class="anchor" href="#1029-maxversions-and-pruning">🔗</a></h3>
+<p>The <code>maxversions</code> feature mandates that the server automatically delete older
+Versions when the number of Versions exceeds that value specified in the
+<code>maxversions</code> aspect. On the surface, this is a simple concept. However,
+when combined with the &quot;ancestor Versions&quot; feature and the &quot;sticky Versions&quot;
+feature, it may not be clear which Version deleted.</p>
+<p>The following samples aim to provide some clarity.</p>
+<p>First, a reminder of a few key rules in the specification:</p>
+<ul>
+<li>When pruning Versions, the &quot;sticky&quot; Version is excluded from consideration
+because it is assume to be &quot;special&quot; since a client specifically asked for
+it to be the &quot;default&quot; Version. So changing it requires an explicit action
+from the client.</li>
+<li>Ancestor pointers (the <code>ancestorid</code> attribute) will dictate the &quot;new-ness&quot;
+order of the Versions. In other words, regardless of what other attributes
+may indicate, if <code>v1</code>'s <code>ancestorid</code> points to <code>v2</code> then <code>v2</code> is &quot;older&quot;
+than <code>v1</code> even if <code>v1</code>'s <code>createdat</code> timestamp is older, and even if
+alphabetically the ID <code>v1</code> is smaller than <code>v2</code>.</li>
+<li>When choosing the next Version to delete, the server must choose the
+&quot;oldest root&quot; Version (across all ancestor trees), skipping the &quot;default&quot;
+Version. If there is more than one Version that satisfies the criteria then
+the choise is based, first, on the old <code>createdat</code> timestamp, and then based
+on the lowest alphabetical ID.</li>
+</ul>
+<p>Now, let's examine some scenarios. The presentation of the scenarios will
+follow these rules:</p>
+<ul>
+<li>The arrows (e.g. <code>&lt;-</code>) indicate an <code>ancestorid</code> reference. So, <code>A -&gt; B</code> mean
+that <code>A</code>'s ancestor is <code>B</code>. So <code>B</code> is older than <code>A</code>.</li>
+<li>The left-to-right positioning in each row is meant to represent the time-wise
+order of the Versions. So, <code>A -&gt; B</code> means that since <code>A</code> is to the left of
+<code>B</code>, <code>A</code>' <code>createdat</code> timestamp is older than <code>B</code>'s (despite <code>B</code> being an
+ancestor of <code>A</code>).</li>
+<li>The letter used is the Version's ID.</li>
+<li><code>Z</code> is always the current default sticky Version.</li>
+<li>The 2nd column shows the order in which Versions will be deleted if needed,
+plus some commentary.</li>
+</ul>
+<pre><code class="language-yaml">Ancestor Tree(s)                Order of Version Deletion + Comments
+------------------------------  ---------------------------------------------
+Z &lt;- B &lt;- C                     B, C
+                                Just one ancestor tree.
+                                Z is oldest, but since it's skipped due to it
+                                being default/sticky. This makes B the next
+                                oldest and gets deleted first. This action
+                                would make C an ancestor root of a new
+                                ancestor tree
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+       A &lt;- B &lt;- C              Y, A, X, B, W, C
+Z &lt;- Y &lt;- X &lt;- W                2 ancestor trees.
+                                Skip Z, so Y is deleted first, then X becomes
+                                an ancestor root, leaving 3 ancestor trees
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+   A &lt;- B &lt;- C                  A, Y, B, X, C, W
+Z &lt;- Y &lt;- X &lt;- W
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+   A &lt;- B &lt;- C                  A, B, C, Y, X, W
+Z              &lt;- Y &lt;- X &lt;- W
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+                  C -&gt; B -&gt; A   Y, X, W, A, B, C
+W -&gt; X -&gt; Y -&gt; Z
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+        C -&gt; B -&gt; A             Y, X, W, A, B, C
+W -&gt; X -&gt; Y -&gt; Z
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+  C -&gt; B -&gt; A                   A, B, C, Y, X, W
+W -&gt; X -&gt; Y -&gt; Z
+- - - - - - - - - - - - - - -   - - - - - - - - - - - - - - - - - - - - - - -
+  A &lt;- B &lt;- C                   A, B, C, Y, X, W
+W -&gt; X -&gt; Y -&gt; Z
+</code></pre>
 
 </html>
