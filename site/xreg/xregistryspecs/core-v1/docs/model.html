@@ -228,6 +228,7 @@ its key in the map.</li>
 specification-defined/modified attributes.</li>
 <li>REQUIRED at specification-defined locations, otherwise OPTIONAL for
 extensions Objects.</li>
+<li>Each entry in the map MUST be a non-null attribute definition.</li>
 </ul>
 <h3 id="attributesstring"><code>attributes.&lt;STRING&gt;</code> <a class="anchor" href="#attributesstring">🔗</a></h3>
 <ul>
@@ -621,6 +622,9 @@ its presence at the beginning of <code>&lt;STRING&gt;</code> is reserved for fut
 <p><code>ifvalues</code> <code>siblingattributes</code> MAY include additional <code>ifvalues</code>
 definitions.</p>
 </li>
+<li>
+<p>Each entry in the map MUST be a non-null <code>ifvalues</code> definition.</p>
+</li>
 </ul>
 <h3 id="groups"><code>groups</code> <a class="anchor" href="#groups">🔗</a></h3>
 <ul>
@@ -628,6 +632,7 @@ definitions.</p>
 Group type (<code>&lt;GROUPS&gt;</code>) being defined.</li>
 <li>REQUIRED if there are any Group types defined for the Registry.</li>
 <li>A set of zero or more Group types supported by the Registry.</li>
+<li>Each entry in the map MUST be a non-null Group definition.</li>
 </ul>
 <h3 id="groupsstring"><code>groups.&lt;STRING&gt;</code> <a class="anchor" href="#groupsstring">🔗</a></h3>
 <ul>
@@ -709,6 +714,7 @@ more information.</li>
 <h3 id="groupsstringconstraints"><code>groups.&lt;STRING&gt;.constraints</code> <a class="anchor" href="#groupsstringconstraints">🔗</a></h3>
 <p>The <code>constraints</code> map defines a set of rules that can be used to govern
 the attribute values in Resource instances within instances of this Group type.</p>
+<p>Each entry in the map MUST be a non-null constraint definition.</p>
 <p>These restrictions are designed to only allow subsetting of the constraints
 specified by the Resource type model. They MUST NOT be used to extend the
 allowable values of the attributes being constrained.</p>
@@ -817,8 +823,9 @@ words, it can not reference an attribute defined by an <code>ifvalues</code> cla
 of the Resource type (<code>&lt;RESOURCES&gt;</code>) being defined.</li>
 <li>REQUIRED if there are any Resource types defined for the Group type.</li>
 <li>A set of zero or more Resource types defined for the Group type.</li>
+<li>Each entry in the map MUST be a non-null Resource definition.</li>
 </ul>
-<h3 id="groupsstringresourcesstring"><code>groups.&lt;STRING&gt;</code>.resources.<STRING>` <a class="anchor" href="#groupsstringresourcesstring">🔗</a></h3>
+<h3 id="groupsstringresourcesstring"><code>groups.&lt;STRING&gt;.resources.&lt;STRING&gt;</code> <a class="anchor" href="#groupsstringresourcesstring">🔗</a></h3>
 <ul>
 <li>Type: String.</li>
 <li>REQUIRED.</li>
