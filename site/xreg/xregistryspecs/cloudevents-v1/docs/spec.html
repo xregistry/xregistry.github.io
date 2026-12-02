@@ -47,6 +47,7 @@
 
 </head>
 <h1 id="cloudevents-registry-service---version-10-rc4">CloudEvents Registry Service - Version 1.0-rc4 <a class="anchor" href="#cloudevents-registry-service---version-10-rc4">🔗</a></h1>
+<!-- words: documenturl -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>The &quot;CloudEvents Registry&quot; is a universal catalog and discovery metadata format
 as well as a metadata service API for messaging and eventing schemas,
@@ -357,7 +358,7 @@ other scenarios:</p>
         &quot;com.example.telemetrydata&quot;: {
           &quot;schemaid&quot;: &quot;com.example.telemetrydata&quot;,
           &quot;versionid&quot;: &quot;1.0&quot;,
-          &quot;self&quot;: &quot;https://example.com/schemagroups/com.example.telemetry/schemas/com.example.telemetrydata&quot;,
+          &quot;self&quot;: &quot;https://example.com/schemagroups/com.example.telemetry/schemas/com.example.telemetrydata$details&quot;,
           &quot;xid&quot;: &quot;/schemagroups/com.example.telemetry/schemas/com.example.telemetrydata&quot;,
           &quot;epoch&quot;: 5,
           &quot;isdefault&quot;: true,
@@ -365,6 +366,8 @@ other scenarios:</p>
           &quot;createdat&quot;: &quot;2024-04-30T12:00:00Z&quot;,
           &quot;modifiedat&quot;: &quot;2024-05-01T12:00:00Z&quot;,
           &quot;ancestorid&quot;: &quot;1.0&quot;,
+
+          &quot;documenturl&quot;: &quot;https://example.com/schemagroups/com.example.telemetry/schemas/com.example.telemetrydata&quot;,
 
           &quot;format&quot;: &quot;Protobuf/3&quot;,
           &quot;schema&quot;: &quot;syntax = \&quot;proto3\&quot;; message Metrics { float metric = 1;}&quot;,

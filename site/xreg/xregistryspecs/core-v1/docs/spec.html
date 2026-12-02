@@ -53,6 +53,7 @@
 <!-- words: matchversions excludeall -->
 <!-- words: myarray myobject txid -->
 <!-- words: href schemaregistry missingschema webpage -->
+<!-- words: documenturl -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines an extensible model for managing metadata
 registries. The metadata artifacts can be for any purpose, such as schemas
@@ -587,6 +588,7 @@ Alternative serialization formats MAY be defined.</p>
           &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?              # If not local
           &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If local &amp; inlined &amp; JSON
           &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?        # If local &amp; inlined &amp; ~JSON
+          &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot;, ?                # URL to Resource doc
                                                    # End of default Ver attrs
           # Resource-level helper attributes
           &quot;metaurl&quot;: &quot;&lt;URL&gt;&quot;,
@@ -640,7 +642,8 @@ Alternative serialization formats MAY be defined.</p>
 
               &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                # If not local
               &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If inlined &amp; JSON
-              &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot; ?           # If inlined &amp; ~JSON
+              &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?          # If inlined &amp; ~JSON
+              &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot; ?                   # URL to Resource doc
             } *
           }, ?
           &quot;versionsurl&quot;: &quot;&lt;URL&gt;&quot;,
@@ -1736,7 +1739,7 @@ See <a href="#resource-processing-algorithm">Resource Processing Algorithm</a> f
 details.</p>
 <p>To better understand this scenario, consider the following HTTP request to
 update a Message where the <code>defaultversionid</code> is <code>v1</code>:</p>
-<pre><code class="language-yaml">PUT http://example.com/endpoints/ep1/messages/msg1
+<pre><code class="language-yaml">PUT https://example.com/endpoints/ep1/messages/msg1
 
 {
   &quot;messageid&quot;: &quot;msg1&quot;,
@@ -2588,6 +2591,7 @@ it MUST adhere to the following:</p>
   &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                # If not local
   &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If local &amp; inlined &amp; JSON
   &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?          # If local &amp; inlined &amp; ~JSON
+  &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot;, ?                  # URL to Resource doc
                                              # End of default Ver attributes
   &quot;metaurl&quot;: &quot;&lt;URL&gt;&quot;,
   &quot;meta&quot;: { meta entity }, ?                 # Only if inlined
@@ -2925,7 +2929,7 @@ locally defined.</p>
 <pre><code class="language-yaml">{
   &quot;schemaid&quot;: &quot;sharedSchema&quot;,
   &quot;versionid&quot;: &quot;v1&quot;,
-  &quot;self&quot;: &quot;http://example.com/schemagroups/group2/schemas/sharedSchema$details&quot;,
+  &quot;self&quot;: &quot;https://example.com/schemagroups/group2/schemas/sharedSchema$details&quot;,
   &quot;xid&quot;: &quot;/schemagroups/group2/schemas/sharedSchema&quot;,
   &quot;epoch&quot;: 2,
   &quot;isdefault&quot;: true,
@@ -2933,9 +2937,11 @@ locally defined.</p>
   &quot;modifiedat&quot;: &quot;2024-01-01T12:01:00Z&quot;,
   &quot;ancestorid&quot;: &quot;v1&quot;,
 
-  &quot;metaurl&quot;: &quot;http://example.com/schemagroups/group2/schemas/sharedSchema/meta&quot;,
+  &quot;documenturl&quot;: &quot;https://example.com/schemagroups/group2/schemas/sharedSchema&quot;,
 
-  &quot;versionsurl&quot;: &quot;http://example.com/schemagroups/group2/schemas/sharedSchema/versions&quot;,
+  &quot;metaurl&quot;: &quot;https://example.com/schemagroups/group2/schemas/sharedSchema/meta&quot;,
+
+  &quot;versionsurl&quot;: &quot;https://example.com/schemagroups/group2/schemas/sharedSchema/versions&quot;,
   &quot;versionscount&quot;: 1
 }
 </code></pre>
@@ -2943,7 +2949,7 @@ locally defined.</p>
 <pre><code class="language-yaml">{
   &quot;schemaid&quot;: &quot;mySchema&quot;,
   &quot;versionid&quot;: &quot;v1&quot;,
-  &quot;self&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema$details&quot;,
+  &quot;self&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema$details&quot;,
   &quot;xid&quot;: &quot;/schemagroups/group1/schemas/mySchema&quot;,
   &quot;epoch&quot;: 2,
   &quot;isdefault&quot;: true,
@@ -2951,21 +2957,23 @@ locally defined.</p>
   &quot;modifiedat&quot;: &quot;2024-01-01T12:01:00Z&quot;,
   &quot;ancestorid&quot;: &quot;v1&quot;,
 
-  &quot;metaurl&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
+  &quot;documenturl&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema&quot;,
+
+  &quot;metaurl&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
   &quot;meta&quot;: {
     &quot;schemaid&quot;: &quot;mySchema&quot;,
-    &quot;self&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
+    &quot;self&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
     &quot;xid&quot;: &quot;/schemagroups/group1/schemas/mySchema/meta&quot;,
     &quot;xref&quot;: &quot;/schemagroups/group2/schemas/sharedSchema&quot;,
     &quot;createdat&quot;: &quot;2024-01-01T12:00:00Z&quot;,
     &quot;modifiedat&quot;: &quot;2024-01-01T12:01:00Z&quot;,
     &quot;readonly&quot;: false,
     &quot;defaultversionid&quot;: &quot;v1&quot;,
-    &quot;defaultversionurl&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema/versions/v1$details&quot;,
+    &quot;defaultversionurl&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/versions/v1$details&quot;,
     &quot;defaultversionsticky&quot;: false
   },
 
-  &quot;versionsurl&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema/versions&quot;,
+  &quot;versionsurl&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/versions&quot;,
   &quot;versionscount&quot;: 1
 }
 </code></pre>
@@ -3062,12 +3070,12 @@ make the determination as to whether this is something to investigate or not.</p
 Resource (<code>missingSchema</code>) would look like:</p>
 <pre><code class="language-yaml">{
   &quot;schemaid&quot;: &quot;mySchema&quot;,
-  &quot;self&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema$details&quot;,
+  &quot;self&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema$details&quot;,
   &quot;xid&quot;: &quot;/schemagroups/group1/schemas/mySchema&quot;,
   &quot;metaurl&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
   &quot;meta&quot;: {
     &quot;schemaid&quot;: &quot;mySchema&quot;,
-    &quot;self&quot;: &quot;http://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
+    &quot;self&quot;: &quot;https://example.com/schemagroups/group1/schemas/mySchema/meta&quot;,
     &quot;xid&quot;: &quot;/schemagroups/group1/schemas/mySchema/meta&quot;,
     &quot;xref&quot;: &quot;/schemagroups/group1/schemas/missingSchema&quot;
   }
@@ -3445,7 +3453,8 @@ following:</p>
 
   &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                  # If not local
   &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ?   # If inlined &amp; JSON
-  &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot; ?             # If inlined &amp; ~JSON
+  &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?            # If inlined &amp; ~JSON
+  &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot; ?                     # URL to Resource doc
 }
 </code></pre>
 <p>Version extension attributes would also appear as additional top-level JSON
@@ -3912,6 +3921,39 @@ is set to <code>false</code>.</li>
 </ul>
 </li>
 </ul>
+<h4 id="documenturl-attribute"><code>documenturl</code> Attribute <a class="anchor" href="#documenturl-attribute">🔗</a></h4>
+<ul>
+<li>
+<p>Type: URI</p>
+</li>
+<li>
+<p>Description: This attribute MUST contain the URL to the location of the
+domain-specific document associated with the Version. This attribute is
+meant to be a convenience for consumers such that they can use this value
+to retrieve the domain-specific document regardless of whether it is stored
+locally in the server, or in some external datastore; as well as not needing
+to manually construct a URL without the <code>$details</code> if it is stored locally.</p>
+</li>
+<li>
+<p>Constraints:</p>
+<ul>
+<li>MUST be a URI referencing the domain-specific document for the Version.</li>
+<li>If the document is stored locally, then it MUST be the same value as the
+absolute URL to the metadata view of the entity being serialized, but
+without the <code>$details</code> suffix.</li>
+<li>If the document is stored externally, then it MUST be the same value as
+the <code>&lt;RESOURCE&gt;url</code> attribute.</li>
+<li>MUST NOT be present if the Resource type's
+<a href="./model.html#groupsstringresourcesstringhasdocument"><code>hasdocument</code> aspect</a>
+is set to <code>false</code>.</li>
+<li>MUST be present if the Resource type's
+<a href="./model.html#groupsstringresourcesstringhasdocument"><code>hasdocument</code> aspect</a>
+is set to <code>true</code>.</li>
+<li>MUST be a read-only attribute.</li>
+<li>MUST NOT be present in document view.</li>
+</ul>
+</li>
+</ul>
 <hr>
 <p>When accessing a Version's xRegistry metadata, often it is to
 view or update the xRegistry metadata and not the document, as such, including
@@ -4142,6 +4184,7 @@ as any potential domain-specific document.</li>
 <li>MUST convert the following attributes into relative URLs if, and only if,
 the entities that they reference are included in the response output:
 <code>self</code>, <code>&lt;COLLECTION&gt;url</code>, <code>metaurl</code>, <code>defaultversionurl</code>.</li>
+<li>MUST remove the <code>documenturl</code> attribute from all entity serializations.</li>
 </ul>
 <p>All of the relative URLs mentioned in the last bullet above MUST begin with <code>#</code>
 and be followed by a
@@ -4168,23 +4211,23 @@ request:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>http://example.com/myreg</code></td>
+<td><code>https://example.com/myreg</code></td>
 <td><code>#/schemagroups/g1/schemas/s1</code></td>
 </tr>
 <tr>
-<td><code>http://example.com/myreg/schemagroups</code></td>
+<td><code>https://example.com/myreg/schemagroups</code></td>
 <td><code>#/g1/schemas/s1</code></td>
 </tr>
 <tr>
-<td><code>http://example.com/myreg/schemagroups/g1/ </code></td>
+<td><code>https://example.com/myreg/schemagroups/g1/ </code></td>
 <td><code>#/schemas/s1</code></td>
 </tr>
 <tr>
-<td><code>http://example.com/myreg/schemagroups/g1/schemas </code></td>
+<td><code>https://example.com/myreg/schemagroups/g1/schemas </code></td>
 <td><code>#/s1</code></td>
 </tr>
 <tr>
-<td><code>http://example.com/myreg/schemagroups/g1/schemas/s1</code></td>
+<td><code>https://example.com/myreg/schemagroups/g1/schemas/s1</code></td>
 <td><code>#</code></td>
 </tr>
 </tbody>
@@ -4390,9 +4433,9 @@ Content-Type: application/json; charset=utf-8
 
 {
   ... Registry attributes excluded for brevity ...
-  &quot;messagegroupsurl&quot;: &quot;http://example.com/messagegroups?filter=excludeall&quot;,
+  &quot;messagegroupsurl&quot;: &quot;https://example.com/messagegroups?filter=excludeall&quot;,
   &quot;messagegroupscount&quot;: 0,
-  &quot;schemagroupsurl&quot;: &quot;http://example.com/schemagroups?filter=schemas.name=myschema&quot;,
+  &quot;schemagroupsurl&quot;: &quot;https://example.com/schemagroups?filter=schemas.name=myschema&quot;,
   &quot;schemagroupscount&quot;: 10
 }
 </code></pre>
@@ -5088,7 +5131,7 @@ information on the HTTP-specific discovery mechanism.</p>
 <li>Examples:
 <ul>
 <li>Using HTTP, a &quot;dev&quot; registry, points to a &quot;prod&quot; registry:
-<pre><code class="language-yaml">GET http://example.com/registries/dev/.xregistry
+<pre><code class="language-yaml">GET https://example.com/registries/dev/.xregistry
 
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
@@ -5102,7 +5145,7 @@ Content-Type: application/json; charset=utf-8
 </li>
 <li>Additionally, if access to the root of the host is available, the
 following would work:
-<pre><code class="language-yaml">GET http://example.com/.well-known/xregistry
+<pre><code class="language-yaml">GET https://example.com/.well-known/xregistry
 
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
