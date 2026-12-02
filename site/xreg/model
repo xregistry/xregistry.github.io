@@ -469,6 +469,11 @@
             "docbase64": {
               "name": "docbase64",
               "type": "string"
+            },
+            "documenturl": {
+              "name": "documenturl",
+              "type": "string",
+              "readonly": true
             }
           },
           "resourceattributes": {
@@ -799,6 +804,11 @@
             "samplebase64": {
               "name": "samplebase64",
               "type": "string"
+            },
+            "documenturl": {
+              "name": "documenturl",
+              "type": "string",
+              "readonly": true
             }
           },
           "resourceattributes": {
@@ -1129,6 +1139,11 @@
             "schemabase64": {
               "name": "schemabase64",
               "type": "string"
+            },
+            "documenturl": {
+              "name": "documenturl",
+              "type": "string",
+              "readonly": true
             }
           },
           "resourceattributes": {

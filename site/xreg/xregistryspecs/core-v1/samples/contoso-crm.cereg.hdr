@@ -2,6 +2,8 @@ content-disposition:inline; filename="contoso-crm.cereg"
 content-location:https://xregistry.io/xreg/xregistryspecs/core-v1/samples/contoso-crm.cereg/versions/v1.0-rc1
 xregistry-ancestorid:v1.0-rc1
 xregistry-createdat:2000-01-01T12:00:00.00Z
+xregistry-detailsurl:http://localhost:8383/xregistryspecs/core-v1/samples/contoso-crm.cereg$details
+xregistry-documenturl:http://localhost:8383/xregistryspecs/core-v1/samples/contoso-crm.cereg
 xregistry-epoch:1
 xregistry-isdefault:true
 xregistry-metaurl:https://xregistry.io/xreg/xregistryspecs/core-v1/samples/contoso-crm.cereg/meta

@@ -2,7 +2,9 @@ content-disposition:inline; filename="spec.md"
 content-location:https://xregistry.io/xreg/xregistryspecs/message-v1/docs/spec.md/versions/v1.0-rc1
 xregistry-ancestorid:v1.0-rc1
 xregistry-createdat:2000-01-01T12:00:00.00Z
+xregistry-detailsurl:http://localhost:8383/xregistryspecs/message-v1/docs/spec.md/versions/v1.0-rc1$details
 xregistry-docid:spec.md
+xregistry-documenturl:http://localhost:8383/xregistryspecs/message-v1/docs/spec.md/versions/v1.0-rc1
 xregistry-epoch:1
 xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z

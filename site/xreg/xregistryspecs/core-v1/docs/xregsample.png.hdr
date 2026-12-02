@@ -2,7 +2,9 @@ content-disposition:inline; filename="xregsample.png"
 content-location:https://xregistry.io/xreg/xregistryspecs/core-v1/docs/xregsample.png/versions/v1.0-rc1
 xregistry-ancestorid:v1.0-rc1
 xregistry-createdat:2000-01-01T12:00:00.00Z
+xregistry-detailsurl:http://localhost:8383/xregistryspecs/core-v1/docs/xregsample.png$details
 xregistry-docid:xregsample.png
+xregistry-documenturl:http://localhost:8383/xregistryspecs/core-v1/docs/xregsample.png
 xregistry-epoch:1
 xregistry-isdefault:true
 xregistry-metaurl:https://xregistry.io/xreg/xregistryspecs/core-v1/docs/xregsample.png/meta

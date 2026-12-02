@@ -3,7 +3,9 @@ content-length:249
 content-location:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/docs/model.json/versions/v1.0-rc1
 xregistry-ancestorid:v1.0-rc1
 xregistry-createdat:2000-01-01T12:00:00.00Z
+xregistry-detailsurl:http://localhost:8383/xregistryspecs/cloudevents-v1/docs/model.json/versions/v1.0-rc1$details
 xregistry-docid:model.json
+xregistry-documenturl:http://localhost:8383/xregistryspecs/cloudevents-v1/docs/model.json/versions/v1.0-rc1
 xregistry-epoch:1
 xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z

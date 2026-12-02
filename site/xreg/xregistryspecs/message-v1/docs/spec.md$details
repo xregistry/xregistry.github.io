@@ -9,6 +9,8 @@
   "modifiedat": "2000-01-01T12:00:00.00Z",
   "ancestorid": "v1.0-rc1",
 
+  "documenturl": "http://localhost:8383/xregistryspecs/message-v1/docs/spec.md",
+
   "metaurl": "https://xregistry.io/xreg/xregistryspecs/message-v1/docs/spec.md/meta",
 
   "versionsurl": "https://xregistry.io/xreg/xregistryspecs/message-v1/docs/spec.md/versions",

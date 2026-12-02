@@ -9,6 +9,8 @@
   "modifiedat": "2000-01-01T12:00:00.00Z",
   "ancestorid": "v1.0-rc1",
 
+  "documenturl": "http://localhost:8383/xregistryspecs/cloudevents-v1/samples/inkjet-proto3.xreg.json",
+
   "metaurl": "https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/inkjet-proto3.xreg.json/meta",
 
   "versionsurl": "https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/inkjet-proto3.xreg.json/versions",
