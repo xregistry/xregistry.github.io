@@ -9,5 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-sampleid:inkjet-proto3.xreg.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/inkjet-proto3.xreg.json/versions/v1.0-rc1
+xregistry-txid:a34e1e0872aa465d
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/samples/inkjet-proto3.xreg.json/versions/v1.0-rc1

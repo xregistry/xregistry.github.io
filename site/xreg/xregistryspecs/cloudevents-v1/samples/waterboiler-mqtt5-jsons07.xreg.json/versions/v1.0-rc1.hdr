@@ -9,5 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-sampleid:waterboiler-mqtt5-jsons07.xreg.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/waterboiler-mqtt5-jsons07.xreg.json/versions/v1.0-rc1
+xregistry-txid:1b63bf2229ea46b8
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/samples/waterboiler-mqtt5-jsons07.xreg.json/versions/v1.0-rc1
