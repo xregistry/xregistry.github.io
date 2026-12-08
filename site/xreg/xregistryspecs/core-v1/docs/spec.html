@@ -431,6 +431,7 @@ Alternative serialization formats MAY be defined.</p>
     &quot;compatibilities&quot;: {
       &quot;&lt;STRING&gt;&quot; : [ &quot;&lt;STRING&gt;&quot; * ] *
     }, ?
+    &quot;events&quot;: {},
     &quot;flags&quot;: [                          # e.g. Query parameters
       &quot;binary&quot;,? &quot;collections&quot;,? &quot;doc&quot;,? &quot;epoch&quot;,? &quot;filter&quot;,?  &quot;ignore&quot;,?
       &quot;inline&quot;,? &quot;setdefaultversionid&quot;,?  &quot;sort&quot;,?  &quot;specversion&quot;,?
@@ -2029,6 +2030,7 @@ being a <code>&lt;BOOLEAN&gt;</code> value of <code>true</code> to indicate supp
 <pre><code>{
   &quot;available&quot;: { &quot;&lt;STRING&gt;&quot;: { &quot;mutable&quot;: &lt;BOOLEAN&gt; } + },
   &quot;compatibilities&quot;: { &quot;&lt;STRING&gt;&quot;: [ &quot;&lt;STRING&gt;&quot; * ] * }, ?
+  &quot;events&quot;: {}, ?
   &quot;flags&quot;: [ &quot;&lt;STRING&gt;&quot; * ], ?
   &quot;formats&quot;: [ &quot;&lt;STRING&gt;&quot; * ], ?
   &quot;ignores&quot;: [ &quot;&lt;STRING&gt;&quot; * ], ?
@@ -2185,6 +2187,15 @@ for Version compatibility is supported.</p>
 <li><code>&quot;compatibilities&quot;: { &quot;jsonschema*&quot;: [ &quot;backward&quot;, &quot;forward&quot;, &quot;full&quot; ] }</code></li>
 </ul>
 </li>
+</ul>
+<h4 id="events-capability"><code>events</code> Capability <a class="anchor" href="#events-capability">🔗</a></h4>
+<ul>
+<li>Name: <code>events</code></li>
+<li>Type: Object</li>
+<li>Description: Presence of the <code>events</code> capability indicates support for the
+<a href="./events.html">xRegistry Events</a> specification. At this time the exact
+mechanisms to advertise which event delivery mechanisms are supported by
+the server is not defined. No nested attributes are defined at this time.</li>
 </ul>
 <h4 id="flags-capability"><code>flags</code> Capability <a class="anchor" href="#flags-capability">🔗</a></h4>
 <ul>
