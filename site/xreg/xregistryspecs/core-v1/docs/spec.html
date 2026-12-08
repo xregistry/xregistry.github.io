@@ -613,7 +613,7 @@ Alternative serialization formats MAY be defined.</p>
 
             &quot;defaultversionid&quot;: &quot;&lt;STRING&gt;&quot;,
             &quot;defaultversionurl&quot;: &quot;&lt;URL&gt;&quot;,
-            &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt; ?    # Default=false
+            &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt;      # Default=false
           }, ?
 
           &quot;versions&quot;: {                            # Only if inlined
@@ -3118,7 +3118,7 @@ the <code>meta</code> entity is included in the request.</p>
 
   &quot;defaultversionid&quot;: &quot;&lt;STRING&gt;&quot;,
   &quot;defaultversionurl&quot;: &quot;&lt;URL&gt;&quot;,
-  &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt; ?
+  &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt;
 }
 </code></pre>
 <p>Meta extension attributes would also appear as additional top-level JSON
@@ -4173,8 +4173,9 @@ results from:</p>
 view&quot; when serializing entities and MUST be modified to do the following:</p>
 <ul>
 <li>MUST remove the default Version attributes from a Resource's serialization.</li>
-<li>MUST remove the Version <code>formatvalidated</code> and <code>compatibilityvalidated</code>
-attributes from Version serializations.</li>
+<li>MUST remove <code>formatvalidated</code>, <code>formatvalidatedreason</code>,
+<code>compatibilityvalidated</code> and <code>compatibilityvalidatedreason</code> from Version
+serializations.</li>
 <li>MUST remove the <code>shortself</code> attribute from all entity serializations.</li>
 <li>When a Resource (source) uses the <code>xref</code> feature, the target Resource's
 attributes MUST be excluded from the source's serialization.</li>
@@ -4261,8 +4262,8 @@ document view MUST adhere to the following:</p>
     &quot;deprecated&quot;: { ... }, ?
 
     &quot;defaultversionid&quot;: &quot;&lt;STRING&gt;&quot;,
-    &quot;defaultversionurl&quot;: &quot;&lt;URL&gt;&quot;
-    &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt; ?
+    &quot;defaultversionurl&quot;: &quot;&lt;URL&gt;&quot;,
+    &quot;defaultversionsticky&quot;: &lt;BOOLEAN&gt;
   }
 }
 </code></pre>

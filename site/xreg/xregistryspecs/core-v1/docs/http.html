@@ -1364,8 +1364,8 @@ Presence of the <code>$details</code> suffix MUST be interpreted as a request to
 with the xRegistry metadata of the Resource, while its absence MUST be
 interpreted as a request to interact with the Resource's domain-specific
 document.</p>
-<p>Use of <code>$details</code> on a non-Resource entity MUST generate an error
-(<a href="./spec.html#bad_details">bad_details</a>).</p>
+<p>On entities other than Resources and Versions, use of <code>$details</code> MUST
+generate an error (<a href="./spec.html#bad_details">bad_details</a>).</p>
 <p>For example:</p>
 <pre><code class="language-yaml">http://registry.example.com/schemagroups/mygroup/schemas/myschema$details
 </code></pre>
