@@ -80,8 +80,7 @@ serialized in JSON:</p>
   &quot;xid&quot;: &quot;/dirs/d1&quot;,
   &quot;time&quot;: &quot;2025-09-01T12:01:02Z&quot;,
   &quot;txid&quot;: &quot;B9282-129301&quot;,
-  &quot;epoch&quot;: 5,
-  &quot;changed&quot;: [ &quot;epoch&quot;, &quot;modifiedat&quot;, &quot;name&quot; ]
+  &quot;epoch&quot;: 5
 }
 </code></pre>
 <p>When serialized as a &quot;binary&quot; CloudEvent, over HTTP, it would look like:</p>
@@ -103,8 +102,7 @@ Content-Length: ...
   &quot;xid&quot;: &quot;/dirs/d1&quot;,
   &quot;time&quot;: &quot;2025-09-01T12:01:02Z&quot;,
   &quot;txid&quot;: &quot;B9282-129301&quot;,
-  &quot;epoch&quot;: 5,
-  &quot;changed&quot;: [ &quot;epoch&quot;, &quot;modifiedat&quot;, &quot;name&quot; ]
+  &quot;epoch&quot;: 5
 }
 </code></pre>
 <p>and when serialized as a &quot;structured&quot; CloudEvent, it would look like:</p>
@@ -123,8 +121,7 @@ Content-Length: ...
     &quot;xid&quot;: &quot;/dirs/d1&quot;,
     &quot;time&quot;: &quot;2025-09-01T12:01:02Z&quot;,
     &quot;txid&quot;: &quot;B9282-129301&quot;,
-    &quot;epoch&quot;: 5,
-    &quot;changed&quot;: [ &quot;epoch&quot;, &quot;modifiedat&quot;, &quot;name&quot; ]
+    &quot;epoch&quot;: 5
   }
 }
 </code></pre>
@@ -147,17 +144,10 @@ to be replaced by the &quot;name&quot; of the item being discussed.</p>
 exposed as events. These changes could be the result of an end-user interaction
 with the Registry, or due to some other (possibly internal) processing of
 the Registry data.</p>
-<p>A single interaction with the Registry MAY result in multiple events; however,
-within the scope of one interaction (see <a href="#txid"><code>txid</code></a>), the
-following constraints apply:</p>
-<ul>
-<li>At most one <code>created</code>, <code>updated</code> or <code>deleted</code> event MUST be generated
-per entity.</li>
-<li>If the interaction involved more than one of those actions, then the single
-event generated MUST be chosen in the following order of precedence:
-<code>deleted</code>, <code>created</code>, <code>updated</code>.</li>
-<li>Only one event with the same <code>action</code> and <code>xid</code> combination MUST be generated.</li>
-</ul>
+<p>If an entity is created in an interaction, and then modified due to some other
+processing within the same interaction, just a single <code>created</code> event MUST be
+generated, not an additional <code>updated</code> event. For example, creating a Resource
+with multiple Versions via a single <code>PUT</code> yields just one event (<code>created</code>).</p>
 <p>The following sections specify the payload attributes defined for xRegistry
 events. Implementations MAY define additional attributes.</p>
 <p>Notes about the use of CloudEvents:</p>
@@ -215,6 +205,15 @@ content attribute.</p>
 <h3 id="registry"><code>registry</code> <a class="anchor" href="#registry">🔗</a></h3>
 <p>This REQUIRED attribute MUST be an absolute URL to the root of the xRegistry
 in which the entity exists.</p>
+<p>Due to environmental/deployment choices, a single instance of an xRegistry
+server might not always be accessible via the same URL by all clients. As
+such, the value of this attribute for each event sent to each event consumer
+SHOULD be correlated to the URL of the authority (i.e. Registry root) as seen
+by the client that established the interest in receiving events. In other
+words, in a simple pub/sub model, when a &quot;subscription&quot; is created a reference
+to an xRegistry instance will be associated with that request; the Registry
+root of that reference would be the event's <code>registry</code> attribute for all
+events published for that subscription.</p>
 <p>This value MUST also appear as the CloudEvents
 <a href="https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md#source-1"><code>source</code></a>
 context attribute.</p>
@@ -288,9 +287,9 @@ appear.</p>
 <li><code>&quot;epoch&quot;: 12</code></li>
 </ul>
 <h3 id="metaepoch"><code>meta.epoch</code> <a class="anchor" href="#metaepoch">🔗</a></h3>
-<p>When a Resource (not a Version or a Resource's &quot;meta&quot; sub-object) is the
-entity in question, this attribute's value MUST be the Resource's <code>meta.epoch</code>
-value as seen at the end of the interaction.</p>
+<p>When a Resource (not a Version) or a Resource's &quot;meta&quot; sub-object is the
+entity in question, this attribute MUST be present and its value MUST be the
+Resource's <code>meta.epoch</code> value as seen at the end of the interaction.</p>
 <p>It MUST appear for <code>created</code> and <code>updated</code> Resource events. It MUST NOT
 be included for Resource <code>deleted</code> events.</p>
 <p>Note that Resource <code>created</code> and <code>updated</code> events will include both <code>epoch</code>
@@ -299,46 +298,6 @@ interaction.</p>
 <p>Example:</p>
 <ul>
 <li><code>&quot;meta.epoch&quot;: 5</code></li>
-</ul>
-<h3 id="changed"><code>changed</code> <a class="anchor" href="#changed">🔗</a></h3>
-<p>This OPTIONAL attribute MAY be included to indicate which attributes
-of the entity were modified. When present, has the following constraints:</p>
-<ul>
-<li>
-<p>MUST be a list of the top-level attribute names (not values) that were
-added, modified, or deleted for the entity.</p>
-</li>
-<li>
-<p>This attribute MUST NOT appear on the <code>created</code>, <code>deleted</code>, or <code>deprecated</code>
-events.</p>
-</li>
-<li>
-<p>This specification does not mandate any particular order for the attribute
-names in the array.</p>
-</li>
-<li>
-<p>There are certain events where non-top-level attributes are included, and
-those will be noted in the <a href="#entity-events">Entity Events</a> sections below.
-When they do appear they MUST use the
-<a href="./spec.html#xregistry-dot--notation">xRegistry Dot (<code>.</code>) Notation</a> to express
-the traversal to the attribute of interest.</p>
-</li>
-<li>
-<p>While <code>changed</code> is OPTIONAL, it is RECOMMENDED to be present on an event
-where it is permitted due to its usefulness for consumers. However, if
-exposure of this information would be inappropriate for some scenarios
-then it MAY be excluded. For example, for privacy/security reasons.</p>
-</li>
-<li>
-<p>If an entity is updated for multiple reasons during the processing of an
-interaction, per the rules previously stated, there MUST only be one
-<code>updated</code> event be generated. This means the attribute names of all
-impacted attributes MUST be merged into one <code>changed</code> list.</p>
-</li>
-</ul>
-<p>Example:</p>
-<ul>
-<li><code>&quot;changed&quot;: [ &quot;epoch&quot;, &quot;modifiedat&quot;, &quot;name&quot; ]</code></li>
 </ul>
 <h2 id="event-serialization">Event Serialization <a class="anchor" href="#event-serialization">🔗</a></h2>
 <p>The complete payload of the event MUST be serialized as:</p>
@@ -349,8 +308,7 @@ impacted attributes MUST be merged into one <code>changed</code> list.</p>
   &quot;time&quot;: &quot;&lt;TIMESTAMP&gt;&quot;, ?
   &quot;txid&quot;: &quot;&lt;STRING&gt;&quot;, ?
   &quot;epoch&quot;: UINTEGER, ?
-  &quot;meta.epoch&quot;: UINTEGER, ?
-  &quot;changed&quot;: [ &quot;&lt;STRING&gt;&quot;, * ] ?
+  &quot;meta.epoch&quot;: UINTEGER ?
 }
 </code></pre>
 <p>A JSON Schema for this payload is available in <a href="./events.json">events.json</a>.</p>
@@ -380,21 +338,16 @@ generated as well.</p>
 <p>Action: <code>updated</code></p>
 <ul>
 <li>
-<p>MUST be generated when a Registry's attribute is updated, where each
-modified attribute MUST be included in <code>changed</code>, if present.</p>
+<p>MUST be generated when a Registry's attribute is updated.</p>
 </li>
 <li>
-<p>MUST be generated when a Group is created or deleted, where <code>changed</code>, if
-present, MUST include <code>epoch</code>, <code>modifiedat</code>, <code>&lt;GROUPS&gt;</code> and <code>&lt;GROUPS&gt;count</code>
-attribute names.</p>
-<p>While the <code>&lt;GROUPS&gt;</code> attribute is present in <code>changed</code> due to the child
-collection changing, in order to see which specific Groups were impacted,
-the <code>io.xregistry.group.created</code> and <code>io.xregistry.group.deleted</code> events
-would need to be examined.</p>
+<p>MUST be generated when a Group is created or deleted. To see which
+specific Groups were impacted, the <code>io.xregistry.group.created</code> and
+<code>io.xregistry.group.deleted</code> events would need to be examined.</p>
 </li>
 <li>
 <p>MUST be generated when <code>model</code>, <code>modelsource</code> or <code>capabilities</code> are
-updated and the appropriate attribute MUST appear in <code>changed</code>, if present.</p>
+updated.</p>
 </li>
 </ul>
 </li>
@@ -427,11 +380,7 @@ due to a user action (e.g. updating <code>modelsource</code>) or an internal (sy
 action.</p>
 </li>
 <li>
-<p>MUST NOT include a <code>changed</code> list.</p>
-</li>
-<li>
-<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated where the
-<code>model</code> attribute MUST be included in <code>changed</code>, if present.</p>
+<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -450,11 +399,7 @@ to watch for <code>io.xregistry.model.updated</code> events, not
 <p>MUST be generated when the Registry's <code>modelsource</code> attribute is updated.</p>
 </li>
 <li>
-<p>MUST NOT include a <code>changed</code> list.</p>
-</li>
-<li>
-<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated where the
-<code>modelsource</code> attribute MUST be included in <code>changed</code>, if present.</p>
+<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -471,12 +416,10 @@ events.</p>
 <li>Action: <code>updated</code>
 <ul>
 <li>
-<p>MUST be generated when a Registry's capabilities are updated, where
-the top-level capability names are included in <code>changed</code>, if present.</p>
+<p>MUST be generated when a Registry's capabilities are updated.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated where the
-<code>capabilities</code> attribute MUST be included in <code>changed</code>, if present.</p>
+<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -490,9 +433,7 @@ the top-level capability names are included in <code>changed</code>, if present.
 <p>MUST be generated when a new Group is created.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>epoch</code>, <code>modifiedat</code>, <code>&lt;GROUPS&gt;</code> and
-<code>&lt;GROUPS&gt;count</code> attribute names.</p>
+<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -500,21 +441,14 @@ the top-level capability names are included in <code>changed</code>, if present.
 <p>Action: <code>updated</code></p>
 <ul>
 <li>
-<p>MUST be generated when a Group's attribute is updated, where each modified
-attribute MUST be included in <code>changed</code>, if present.</p>
+<p>MUST be generated when a Group's attribute is updated.</p>
 </li>
 <li>
-<p>MUST be generated when a Resource is created or deleted, where <code>changed</code>,
-if present, MUST include <code>epoch</code>, <code>modifiedat</code>, <code>&lt;RESOURCES&gt;</code> and
-<code>&lt;RESOURCES&gt;count</code> attribute names.</p>
-<p>While the <code>&lt;RESOURCES&gt;</code> attribute is present due to the child
-collection changing, in order to see which specific Resources were impacted,
-the <code>io.xregistry.resource.created</code> and <code>io.xregistry.resource.deleted</code>
-events would need to be examined.</p>
+<p>MUST be generated when a Resource is created or deleted. To see which
+specific Resources were impacted, the <code>io.xregistry.resource.created</code> and
+<code>io.xregistry.resource.deleted</code> events would need to be examined.</p>
 <p>This MUST include any updates to the <code>deprecated</code> sub-object, even
-though a <code>io.xregistry.group.deprecated</code> event is also generated. And
-in that situation <code>deprecated</code> MUST be included in the
-<code>io.xregistry.group.updated</code> event's <code>changed</code> list, if present.</p>
+though a <code>io.xregistry.group.deprecated</code> event is also generated.</p>
 </li>
 </ul>
 </li>
@@ -523,14 +457,11 @@ in that situation <code>deprecated</code> MUST be included in the
 <ul>
 <li>
 <p>MUST be generated when a Group's <code>deprecated</code> sub-object is set, deleted or
-any of its attributes are updated. Note, a <code>changed</code> list MUST NOT be
-included. Note, deleting the <code>deprecated</code> sub-object in a production
-environment is discouraged.</p>
+any of its attributes are updated. Note, deleting the <code>deprecated</code>
+sub-object in a production environment is discouraged.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.group.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>epoch</code>, <code>modifiedat</code> and
-<code>deprecated</code> attribute names.</p>
+<p>An <code>io.xregistry.group.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -541,9 +472,7 @@ environment is discouraged.</p>
 <p>MUST be generated when a Group is deleted.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>epoch</code>, <code>modifiedat</code>, <code>&lt;GROUPS&gt;</code> and
-<code>&lt;GROUPS&gt;count</code> attribute names.</p>
+<p>An <code>io.xregistry.registry.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -561,56 +490,35 @@ environment is discouraged.</p>
 generated since at least one Version MUST also be created.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.group.updated</code> event MUST also be generated where the
-<code>changed</code>, if present, MUST include <code>epoch</code>, <code>modifiedat</code>, <code>&lt;RESOURCES&gt;</code>
-and <code>&lt;RESOURCES&gt;count</code> attributes names.</p>
+<p>An <code>io.xregistry.group.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
 <li>
 <p>Action: <code>updated</code></p>
 <ul>
-<li>
-<p>MUST be generated when:</p>
+<li>MUST be generated when:
 <ul>
 <li>
-<p>A Resource's attribute (from the default Version entity) is updated,
-where <code>changed</code>, if present, MUST include each modified attribute. Note
-that a <code>io.xregistry.version.updated</code> event MUST also be generated.</p>
+<p>A Resource's attribute (from the default Version entity) is updated.
+Note that a <code>io.xregistry.version.updated</code> event MUST also be generated.</p>
 </li>
 <li>
-<p>A Version is created or deleted, where <code>changed</code>, if present, MUST
-include <code>meta.epoch</code>, <code>meta.modifiedat</code>, <code>versions</code> and <code>versionscount</code>
-attribute names.</p>
+<p>A Version is created or deleted.</p>
 <p>While the <code>versions</code> attribute is present due to the child collection
 changing, in order to see which specific Versions were impacted, the
 <code>io.xregistry.version.created</code> and <code>io.xregistry.version.deleted</code> events
 would need to be examined.</p>
 </li>
 <li>
-<p>A Resource's <code>meta</code> sub-object is update, where <code>changed</code>, if present,
-MUST include the changed top-level <code>meta</code> attribute names prefixes with
-<code>meta.</code>. For example, <code>meta.defaultversionid</code>.</p>
+<p>A Resource's <code>meta</code> sub-object is update.</p>
 <p>This MUST include any updates to the <code>deprecated</code> sub-object, even though
-a <code>io.xregistry.resource.deprecated</code> event is also generated. And in that
-situation <code>meta.deprecated</code> MUST be included in the
-<code>io.xregistry.resource.updated</code> event's <code>changed</code> list, if present.</p>
-<p>In the case of changing a Resource's <code>meta.defaultversionid</code> attribute,
-the <code>changed</code> list MUST include all attributes from the previous default
-Version that have non-<code>null</code> values, and all attributes from the new
-default Version that have non-<code>null</code> values. This MUST include the
-<code>versionid</code> attribute as well. Any duplicate attribute names MUST be
-removed. Note that a <code>io.xregistry.version.updated</code> event MUST NOT be
-generated for either the prior or new default Version due to the default
-Version changing.</p>
+a <code>io.xregistry.resource.deprecated</code> event is also generated.</p>
+<p>Note that a <code>io.xregistry.version.updated</code> event MUST NOT be generated
+for either the prior or new default Version due to the default Version
+changing.</p>
 </li>
 </ul>
-</li>
-<li>
-<p>When a Resource's domain-specific document that is stored within the
-Registry is modified, then the Resource's <code>SINGULAR</code> attribute MUST be
-included in <code>changed</code>, not <code>SINGULARbase64</code> - even if the <code>base64</code> variant
-is used during serialization of the Resource.</p>
 </li>
 </ul>
 </li>
@@ -619,14 +527,11 @@ is used during serialization of the Resource.</p>
 <ul>
 <li>
 <p>MUST be generated when a Resource's <code>meta.deprecated</code> sub-object is set,
-deleted, or when any of its attributes are updated. Note that a <code>changed</code>
-attribute MUST NOT be be included. Note, deleting the <code>meta.deprecated</code>
-sub-object in a production environment is discouraged.</p>
+deleted, or when any of its attributes are updated. Note, deleting the
+<code>meta.deprecated</code> sub-object in a production environment is discouraged.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>meta.epoch</code>, <code>meta.modifiedat</code> and
-<code>meta.deprecated</code> attribute names.</p>
+<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -641,9 +546,7 @@ sub-object in a production environment is discouraged.</p>
 Version.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.group.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>epoch</code>, <code>modifiedat</code> and <code>&lt;RESOURCES&gt;</code>
-and <code>&lt;RESOURCES&gt;count</code> attribute names.</p>
+<p>An <code>io.xregistry.group.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -657,27 +560,16 @@ and <code>&lt;RESOURCES&gt;count</code> attribute names.</p>
 <p>MUST be generated when a new Version is created.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>meta.epoch</code>, <code>meta.modifiedat</code>,
-<code>versions</code> and <code>versionscount</code> attribute names.</p>
+<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
 <li>
 <p>Action: <code>updated</code></p>
 <ul>
-<li>
-<p>MUST be generated when a Version attribute is updated, where each modified
-attribute MUST be included in <code>changed</code>, if present. Note that a
+<li>MUST be generated when a Version attribute is updated. Note that a
 <code>io.xregistry.resource.updated</code> event MUST also be generated if this
-Version is also the Resource's default Version.</p>
-</li>
-<li>
-<p>When a Versions's domain-specific document that is stored within the
-Registry is modified, then the Resource's <code>SINGULAR</code> attribute MUST be
-included in <code>changed</code>, not <code>SINGULARbase64</code> - even if the <code>base64</code> variant
-is used during serialization of the Resource.</p>
-</li>
+Version is also the Resource's default Version.</li>
 </ul>
 </li>
 <li>
@@ -687,9 +579,7 @@ is used during serialization of the Resource.</p>
 <p>MUST be generated when a Version is deleted.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated where
-<code>changed</code>, if present, MUST include <code>meta.epoch</code>, <code>meta.modifiedat</code>,
-<code>versions</code> and <code>versionscount</code> attribute names.</p>
+<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -712,8 +602,7 @@ in both.</li>
 <li>If the target Resource is deprecated then a <code>resource.deprecated</code> event
 MUST be generated, even if the original source Resource was already
 deprecated.</li>
-<li>A Resource updated event MUST be generated for the source Resource where,
-if present, the <code>changed</code> attribute would include <code>meta.xref</code>.</li>
+<li>A Resource updated event MUST be generated for the source Resource.</li>
 </ul>
 </li>
 <li>When a Resource is converted from a cross-reference Resource into a
@@ -758,7 +647,6 @@ the following model definition:</p>
 <ul>
 <li><code>xid</code>: <code>/</code></li>
 <li><code>epoch</code>: Registry's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 </ul>
@@ -779,7 +667,6 @@ the following model definition:</p>
 <ul>
 <li><code>xid</code>: <code>/</code></li>
 <li><code>epoch</code>: Registry's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>dirs</code>, <code>dirscount</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.group.created</code>
@@ -820,14 +707,12 @@ the following model definition:</p>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (<code>v1</code>'s <code>epoch</code>)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value (unchanged)</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.version.updated</code>
 <ul>
 <li><code>xid</code>: <code>/dirs/d1/files/f1/versions/v1</code></li>
 <li><code>epoch</code>: Version's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 </ul>
@@ -848,7 +733,6 @@ the following model definition:</p>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's - unchanged)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.epoch</code>, <code>meta.modifiedat</code>, <code>meta.compatibility</code></li>
 </ul>
 </li>
 </ul>
@@ -868,8 +752,7 @@ the following model definition:</p>
 <ul>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's - unchanged)</li>
-<li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.epoch</code>, <code>meta.modifiedat</code>, <code>meta.compatibility</code>,
+<li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value
 <code>meta.deprecated</code></li>
 </ul>
 </li>
@@ -897,8 +780,6 @@ Resources, Versions</li>
 <ul>
 <li><code>xid</code>: <code>/</code></li>
 <li><code>epoch</code>: Registry's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>model</code>, <code>modelsource</code>, <code>capabilities</code>,
-<code>&lt;GROUPS&gt;</code>, <code>&lt;GROUPS&gt;count</code>, <code>&lt;OTHER-REGISTRY-ENTITY-ATTRIBUTES&gt;</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.model.updated</code>
@@ -954,9 +835,6 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.defaultversionid</code>, <code>meta.epoch</code>, <code>meta.modifiedat</code>,
-<code>versions</code>, <code>versionscount</code>,
-<code>&lt;ALL-OLD-AND-NEW-DEFAULT-VERSION-ATTRIBUTES&gt;</code>,</li>
 </ul>
 </li>
 <li><code>io.xregistry.version.created</code>
@@ -984,7 +862,6 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.epoch</code>, <code>meta.modifiedat</code>, <code>versions</code>, <code>versionscount</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.version.created</code>
@@ -1016,8 +893,6 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.defaultversionid</code>, <code>meta.epoch</code>, <code>meta.modifiedat</code>,
-<code>&lt;ALL-OLD-AND-NEW-DEFAULT-VERSION-ATTRIBUTES&gt;</code></li>
 </ul>
 </li>
 </ul>
@@ -1040,14 +915,12 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.version.updated</code>
 <ul>
 <li><code>xid</code>: <code>/dirs/d1/files/f1/versions/v1</code></li>
 <li><code>epoch</code>: Version's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 </ul>
@@ -1068,7 +941,6 @@ Resources, Versions</li>
 <ul>
 <li><code>xid</code>: <code>/dirs/d1/files/f1/versions/v2</code></li>
 <li><code>epoch</code>: Version's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>epoch</code>, <code>modifiedat</code>, <code>name</code></li>
 </ul>
 </li>
 </ul>
@@ -1090,9 +962,6 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.defaultversionid</code>, <code>meta.epoch</code>, <code>meta.modifiedat</code>,
-<code>versions</code>, <code>versionscount</code>,
-<code>&lt;ALL-OLD-AND-NEW-DEFAULT-VERSION-ATTRIBUTES&gt;</code>,</li>
 </ul>
 </li>
 <li><code>io.xregistry.version.created</code>
@@ -1120,7 +989,6 @@ Resources, Versions</li>
 <li><code>xid</code>: <code>/dirs/d1/files/f1</code></li>
 <li><code>epoch</code>: Resource's <code>epoch</code> value (the default Version's)</li>
 <li><code>meta.epoch</code>: Resource's <code>meta.epoch</code> value</li>
-<li><code>changed</code>: <code>meta.epoch</code>, <code>meta.modifiedat</code>, <code>versions</code>, <code>versionscount</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.version.created</code>
@@ -1145,7 +1013,6 @@ Resources, Versions</li>
 <ul>
 <li><code>xid</code>: <code>/</code></li>
 <li><code>epoch</code>: Registry's <code>epoch</code> value</li>
-<li><code>changed</code>: <code>dirs</code>, <code>dirscount</code>, <code>epoch</code>, <code>modifiedat</code></li>
 </ul>
 </li>
 <li><code>io.xregistry.group.deleted</code>
@@ -1211,8 +1078,7 @@ xRegistry-txid: B9282-129301
     &quot;xid&quot;: &quot;/&quot;,
     &quot;time&quot;: &quot;2025-07-02T12:00:01Z&quot;,
     &quot;txid&quot;: &quot;B9282-129301&quot;,
-    &quot;epoch&quot;: 2,
-    &quot;changed&quot;: [ &quot;dirs&quot;, &quot;dirscount&quot;, &quot;epoch&quot;, &quot;modifiedat&quot; ]
+    &quot;epoch&quot;: 2
   }
 }
 </code></pre>
