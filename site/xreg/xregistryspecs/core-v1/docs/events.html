@@ -241,11 +241,17 @@ with <code>/</code>).</p>
 </ul>
 <h3 id="time"><code>time</code> <a class="anchor" href="#time">🔗</a></h3>
 <p>This OPTIONAL, but RECOMMENDED, attribute is the time when the interaction
-occurred. This value MUST be the same for all events generated within the same
-<a href="#txid">txid</a> and MUST match the xRegistry timestamp (value and
-xRegistry specification defined timestamp format) used for the interaction -
-this will typically be the <code>modifiedat</code> value assigned to the entities being
-processed.</p>
+occurred.</p>
+<ul>
+<li>This value MUST be the same for all events generated within the same
+<a href="#txid">txid</a>.</li>
+<li>MUST use the same timestamp format as specified in the xRegistry
+specification for <a href="./spec.html#modifiedat-attribute"><code>modifiedat</code></a>.</li>
+<li>MUST match the timestamp associated with the xRegistry interaction.
+This would be the same value that will be used for each modified entity's
+<a href="./spec.html#modifiedat-attribute"><code>modifiedat</code></a> attribute - assuming the client
+didn't specify an explicit value to override it.</li>
+</ul>
 <p>The CloudEvents
 <a href="https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md#time"><code>time</code></a>
 context attribute is OPTIONAL but RECOMMENDED. Its value MAY differ from the
