@@ -9,6 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-schemaid:openapi.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/schemas/openapi.json/versions/v1.0-rc1
-xregistry-txid:9ab56418e8344428
+xregistry-txid:6b4f126f1ec54526
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/schemas/openapi.json/versions/v1.0-rc1

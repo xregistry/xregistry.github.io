@@ -595,14 +595,17 @@ Version is also the Resource's default Version.</li>
 </li>
 </ul>
 <h2 id="cross-referenced-resource-events">Cross-Referenced Resource Events <a class="anchor" href="#cross-referenced-resource-events">🔗</a></h2>
-<p>Resources that use the <code>meta.xref</code> feature (i.e. are &quot;source&quot; Resources that
-&quot;target&quot; another Resource via the <code>meta.xref</code> attribute), MUST appear (to
-clients) to follow the same rules as non-cross-references Resources. This
-means:</p>
+<p>Resources that use the
+<a href="./spec.html#cross-referencing-resources">Cross Referencing Resources</a> feature
+(i.e. are &quot;source&quot; Resources that &quot;target&quot; another Resource via the <code>meta.xref</code>
+attribute), MUST appear (to clients) to follow the same rules as
+non-cross-references Resources. This means:</p>
 <ul>
-<li>When a Resource is converted from a normal Resource into a cross-reference
-Resource:
+<li>
+<p>When a Resource is converted from a normal Resource into a cross-reference
+Resource:</p>
 <ul>
+<li>A <code>resource.updated</code> event MUST be generated for the source Resource.</li>
 <li>A <code>version.created</code> event MUST be generated for any <code>versionid</code> that
 exists in the target Resource but not in the source Resource.</li>
 <li>A <code>version.deleted</code> event MUST be generated for any <code>versionid</code> that is in
@@ -612,16 +615,30 @@ in both.</li>
 <li>If the target Resource is deprecated then a <code>resource.deprecated</code> event
 MUST be generated, even if the original source Resource was already
 deprecated.</li>
-<li>A Resource updated event MUST be generated for the source Resource.</li>
 </ul>
 </li>
-<li>When a Resource is converted from a cross-reference Resource into a
-normal Resource then similar logic applies. The appropriate source Resource
-events MUST be generated based on what a client would observe.</li>
-<li>Actions taken on a target Resource MUST result in similar events being
+<li>
+<p>When a Resource is converted from a cross-reference Resource into a
+normal Resource then similar logic applies:</p>
+<ul>
+<li>A <code>resource.updated</code> event MUST be generated for the source Resource.</li>
+<li>A <code>version.created</code> event MUST be generated for any <code>versionid</code> that
+exists in the source Resource but not in the target Resource.</li>
+<li>A <code>version.deleted</code> event MUST be generated for any <code>versionid</code> that is in
+the target Resource but not in the source Resource.</li>
+<li>A <code>version.updated</code> MUST be generated for any <code>versionid</code> that is present
+in both.</li>
+</ul>
+</li>
+<li>
+<p>Actions taken on a target Resource MUST result in similar events being
 generated for all source Resources that reference that target Resource.
 This include Version creation/deletion/modifications as well as
-Resource/Meta modifications.</li>
+Resource/Meta modifications. However, in the case of the target Resource
+itself being deleted, the source Resource is not deleted; instead a
+<code>resource.updated</code> event is generated and it becomes a &quot;dangling&quot;
+cross-reference.</p>
+</li>
 </ul>
 <h2 id="sample-xregistry-interactions">Sample xRegistry Interactions <a class="anchor" href="#sample-xregistry-interactions">🔗</a></h2>
 <p>This section shows some xRegistry interactions and the related event data that
