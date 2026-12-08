@@ -503,6 +503,14 @@ Alternative serialization formats MAY be defined.</p>
         &quot;attributes&quot;: { ... }, ?          # Group-level attributes/extensions
         &quot;ximportresources&quot;: [ &quot;&lt;XIDTYPE&gt;&quot;, * ], ?   # Include these Resources,
                                                     # only for &quot;modelsource&quot;
+        &quot;constraints&quot;: {
+          &quot;&lt;RESOURCES&gt;.&lt;PATH&gt;&quot;: {          # Resource-plural + attribute path
+            &quot;default&quot;: &lt;VALUE&gt;, ?          # Group specific default
+            &quot;enum&quot;: [ &lt;VALUE&gt; * ], ?       # Allowed subset of values
+            &quot;equals&quot;: &quot;&lt;PATH&gt;&quot; ?           # Matching Group attribute path
+          } *
+        }, ?
+
         &quot;resources&quot;: {
           &quot;&lt;STRING&gt;&quot;: {                   # Key=plural name, e.g. &quot;messages&quot;
             &quot;plural&quot;: &quot;&lt;STRING&gt;&quot;,         # e.g. &quot;messages&quot;
