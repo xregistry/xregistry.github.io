@@ -497,7 +497,8 @@ generated since at least one Version MUST also be created.</p>
 <li>
 <p>Action: <code>updated</code></p>
 <ul>
-<li>MUST be generated when:
+<li>
+<p>MUST be generated when:</p>
 <ul>
 <li>
 <p>A Resource's attribute (from the default Version entity) is updated.
@@ -516,9 +517,18 @@ would need to be examined.</p>
 a <code>io.xregistry.resource.deprecated</code> event is also generated.</p>
 <p>Note that a <code>io.xregistry.version.updated</code> event MUST NOT be generated
 for either the prior or new default Version due to the default Version
-changing.</p>
+changing despite their <code>isdefault</code> attributes changing. See the
+<a href="./spec.html#read-only-changed">Attributes &quot;read-only&quot; clarification text</a>
+for more information. In general, an <code>updated</code> event will be generated
+for an entity when its <code>epoch</code> attribute is changed during an interaction.</p>
 </li>
 </ul>
+</li>
+<li>
+<p>When a Resource's domain-specific document that is stored within the
+Registry is modified, then the Resource's <code>SINGULAR</code> attribute MUST be
+included in <code>changed</code>, not <code>SINGULARbase64</code> - even if the <code>base64</code> variant
+is used during serialization of the Resource.</p>
 </li>
 </ul>
 </li>

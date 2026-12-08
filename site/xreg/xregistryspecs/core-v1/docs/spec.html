@@ -923,27 +923,38 @@ type such as <code>object</code>.</p>
 <p>All attributes (specification-defined and extensions) MUST adhere to the
 following rules:</p>
 <ul>
-<li>Their names MUST be between 1 and 63 characters in length.</li>
-<li>Their names MUST only contain lowercase alphanumeric characters or an
-underscore (<code>[a-z0-9_]</code>) and MUST NOT start with a digit (<code>[0-9]</code>).</li>
-<li>For string attributes, an empty string is a valid value and MUST NOT be
-treated the same as an attribute with no value (or absence of the attribute).</li>
-<li>For scalar attributes, the string serialization of the attribute name and
+<li>
+<p>Their names MUST be between 1 and 63 characters in length.</p>
+</li>
+<li>
+<p>Their names MUST only contain lowercase alphanumeric characters or an
+underscore (<code>[a-z0-9_]</code>) and MUST NOT start with a digit (<code>[0-9]</code>).</p>
+</li>
+<li>
+<p>For string attributes, an empty string is a valid value and MUST NOT be
+treated the same as an attribute with no value (or absence of the attribute).</p>
+</li>
+<li>
+<p>For scalar attributes, the string serialization of the attribute name and
 its value MUST NOT exceed 4096 bytes. This is to ensure that it can appear
 in an HTTP header without exceeding implementation limits (see
 <a href="https://datatracker.ietf.org/doc/html/rfc6265#section-6.1">RFC6265/Limits</a>).
 In cases where larger amounts of data are needed, it is RECOMMENDED that
 an attribute (of type URL) be defined that references a separate
 document. For example, <code>documentation</code> can be considered such an attribute
-for <code>description</code>.</li>
-<li>If an attribute's type is not fully defined (i.e. it is defined as an <code>any</code>
+for <code>description</code>.</p>
+</li>
+<li>
+<p>If an attribute's type is not fully defined (i.e. it is defined as an <code>any</code>
 type) but a concrete type is needed to successfully process it, then the
 server SHOULD default it to type <code>string</code>. For example, if an extension is
 defined as a map whose values are of type <code>any</code>, but it appears in an HTTP
 header with a value of <code>5</code> (and it is not clear if this would be an integer
 or a string), if the server needs to convert this to a concrete data type,
-then <code>string</code> is the default choice.</li>
-<li>There might be cases when it is not possible to know whether a field name is
+then <code>string</code> is the default choice.</p>
+</li>
+<li>
+<p>There might be cases when it is not possible to know whether a field name is
 part of an object (in which case it is an &quot;attribute name&quot;), or is part of
 a map (in which case it is a &quot;key name&quot;). This decision would impact
 verification of the field since key names allow for a superset of the
@@ -951,23 +962,39 @@ characters allowed for attribute names. This will only happen when the
 <code>any</code> type has been used higher-up in the model. As a result, any portion of
 the entity that appears under the scope of an <code>any</code> typed attribute or
 map-value is NOT REQUIRED to be validated except to ensure that the syntax
-is valid per the rules of the serialization format used.</li>
-<li>Attribute instances that have no value (and have no default value defined)
+is valid per the rules of the serialization format used.</p>
+</li>
+<li>
+<p>Attribute instances that have no value (and have no default value defined)
 are semantically equivalent to having a value of <code>null</code> or not being present
 at all, and for the sake of brevity, SHOULD NOT be serialized as part of its
 owning entity in server responses. Likewise, specifying them with a value of
 <code>null</code> in client requests SHOULD be reserved for cases where the client
 needs to indicate a request to delete that attribute value rather than to
 leave the attribute untouched (absent in the request), such as when <code>PATCH</code>
-is used in the <a href="./http.html">HTTP Binding Protocol</a>.</li>
-<li>Unless otherwise stated, requests to update read-only attributes MUST be
+is used in the <a href="./http.html">HTTP Binding Protocol</a>.</p>
+</li>
+<li>
+<p>Unless otherwise stated, requests to update read-only attributes MUST be
 silently ignored by servers, even if the contents of those attributes are
-invalid.</li>
-<li><a id="read-only-changed"></a>Unless otherwise stated, server managed changes
-to read-only attributes MUST NOT be treated the same as user initiated
-changes to non-read-only attributes with respect to updating attributes such
-as <code>modifiedat</code> and <code>epoch</code>. In other words, as these read-only attributes
-are changed, the entity MUST NOT be considered &quot;updated&quot;.</li>
+invalid.</p>
+</li>
+<li>
+<p><a id="read-only-changed"></a>Most, but not all, server managed read-only
+attribute changes will not result in the entity being consider &quot;changed&quot;. In
+other words, in those cases the <code>modifiedat</code> and <code>epoch</code> attributes MUST NOT
+change, and an <a href="./events.html"><code>updated</code> event</a> MUST NOT be generated for the
+owning entity. For example: <a href="#isdefault-attribute"><code>isdefault</code></a> for a
+Version will be modified when the default Version of a Resource changed, but
+neither the old or new default Version will be considered &quot;changed&quot;. This
+is the default behavior for server managed read-only attributes.</p>
+<p>However, there are some server managed read-only attributes that would
+result in the owning entity being &quot;changed&quot;. For example, if a Version's
+<a href="#formatvalidated-attribute"><code>formatvalidated</code></a> attribute were to change due
+to some change in the server's implementation, then that Version would be
+considered &quot;changed&quot; and its <code>epoch</code> and <code>modifiedat</code> attributes would
+change. These attributes will be identified in their definitions.</p>
+</li>
 </ul>
 <h4 id="extensions">Extensions <a class="anchor" href="#extensions">🔗</a></h4>
 <p>Implementations of this specification MAY define additional (extension)
@@ -3734,6 +3761,9 @@ model aspect.</p>
 <code>true</code> and the Version's <code>format</code> attribute is present.</li>
 <li>MUST NOT be present if the Resource model's <code>validateformat</code> attribute is
 <code>false</code> or the Version's <code>format</code> attribute is absent.</li>
+<li>Despite being read-only, if this attribute's value changes then the owning
+Version MUST be considered &quot;changed&quot; for the interaction and its <code>epoch</code>
+and <code>modifiedat</code> values MUST be updated accordingly.</li>
 </ul>
 </li>
 </ul>
@@ -3757,6 +3787,9 @@ format validation check was not performed.</p>
 present with a value of <code>false</code>.</li>
 <li>MUST NOT be present when <a href="#formatvalidated-attribute"><code>formatvalidated</code></a> is
 absent or has a value of <code>true</code>.</li>
+<li>Despite being read-only, if this attribute's value changes then the owning
+Version MUST be considered &quot;changed&quot; for the interaction and its <code>epoch</code>
+and <code>modifiedat</code> values MUST be updated accordingly.</li>
 </ul>
 </li>
 </ul>
@@ -3815,6 +3848,9 @@ is <code>true</code>, the Version's <code>format</code> value is present, and th
 <li>MUST NOT be present if the Resource model's <code>validatecompatibility</code>
 attribute is <code>false</code>, or the Version's <code>format</code> value is absent, or the
 Resource's <code>meta.compatibility</code> attribute is absent.</li>
+<li>Despite being read-only, if this attribute's value changes then the owning
+Version MUST be considered &quot;changed&quot; for the interaction and its <code>epoch</code>
+and <code>modifiedat</code> values MUST be updated accordingly.</li>
 </ul>
 </li>
 </ul>
@@ -3841,6 +3877,9 @@ present with a value of <code>false</code>.</li>
 <li>MUST NOT be present when
 <a href="#compatibilityvalidated-attribute"><code>compatibilityvalidated</code></a> is
 absent or has a value of <code>true</code>.</li>
+<li>Despite being read-only, if this attribute's value changes then the owning
+Version MUST be considered &quot;changed&quot; for the interaction and its <code>epoch</code>
+and <code>modifiedat</code> values MUST be updated accordingly.</li>
 </ul>
 </li>
 </ul>
