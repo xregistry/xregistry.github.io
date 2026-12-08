@@ -240,14 +240,13 @@ set.</li>
 <li>OPTIONAL.</li>
 <li>If present, MUST be an unsigned integer and MUST be 0-based; meaning, the
 first record of the first result set is <code>0</code> (zero) not <code>1</code>.</li>
-<li>If the current set of records does not contain any records then this
-attribute MUST NOT be present.</li>
+<li>If the set of records referenced by the link is empty, this attribute
+MUST NOT be present.</li>
 <li>STRONGLY RECOMMENDED to appear on the <code>self</code> Link attribute.</li>
 <li>MAY be present for other Link attributes, and if so, it MUST have the
-appropriate value for the referenced set of records. For example, in
-the simple case the <code>next</code> Link attribute, its <code>offset</code> value would be
-the current <code>self</code> link's <code>offset</code> value plus the number of records in the
-current response message.</li>
+appropriate value for the referenced set of records. For example, for
+consecutive nonempty pages, a <code>next</code> link's <code>offset</code> is the current
+<code>self</code> link's <code>offset</code> plus the number of records in the current response.</li>
 </ul>
 </li>
 </ul>
