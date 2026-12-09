@@ -456,7 +456,7 @@
             },
             "docurl": {
               "name": "docurl",
-              "type": "url"
+              "type": "uri"
             },
             "docproxyurl": {
               "name": "docproxyurl",
@@ -576,7 +576,7 @@
             },
             "xref": {
               "name": "xref",
-              "type": "url"
+              "type": "xid"
             },
             "epoch": {
               "name": "epoch",
@@ -791,7 +791,7 @@
             },
             "sampleurl": {
               "name": "sampleurl",
-              "type": "url"
+              "type": "uri"
             },
             "sampleproxyurl": {
               "name": "sampleproxyurl",
@@ -911,7 +911,7 @@
             },
             "xref": {
               "name": "xref",
-              "type": "url"
+              "type": "xid"
             },
             "epoch": {
               "name": "epoch",
@@ -1126,7 +1126,7 @@
             },
             "schemaurl": {
               "name": "schemaurl",
-              "type": "url"
+              "type": "uri"
             },
             "schemaproxyurl": {
               "name": "schemaproxyurl",
@@ -1246,7 +1246,7 @@
             },
             "xref": {
               "name": "xref",
-              "type": "url"
+              "type": "xid"
             },
             "epoch": {
               "name": "epoch",
