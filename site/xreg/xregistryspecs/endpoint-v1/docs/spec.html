@@ -608,19 +608,19 @@ specification defines a set of common protocol names that MUST be used for
 respective protocol endpoints, but implementations MAY define and use
 additional protocol names.</p>
 <p>An example for an extension protocol identifier might be &quot;BunnyMQ/0.9.1&quot;.</p>
-<p>Predefined protocols SHOULD be referred to by name and version as
-<code>&lt;NAME&gt;/&lt;VERSION&gt;</code>. The version number format is determined by the protocol
-specification's usage of versions. If the version is not specified, the
-default version of the protocol is assumed. For AMQP and MQTT, see the list
-below. For others, refer to the protocol specifications.</p>
+<p>Use the identifiers below for predefined protocols. For other protocols,
+refer to the protocol specification for the version number format and the
+default version when the version is omitted.</p>
 <p>The predefined protocol names are:</p>
 <ul>
-<li>&quot;HTTP&quot; - Used for HTTP/1.1, HTTP/2, HTTP/3.</li>
-<li>&quot;AMQP/1.0&quot; - Use the <a href="https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html">AMQP 1.0</a> protocol. MAY be shortened to
-&quot;AMQP&quot;. AMQP draft versions before 1.0 (e.g. 0.9) are <em>not</em> AMQP.</li>
-<li>&quot;MQTT/3.1.1&quot;, &quot;MQTT/5.0&quot; - Use the MQTT <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html">3.1.1</a> or <a href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html">5.0</a> protocol. The shorthand &quot;MQTT&quot; maps to &quot;MQTT/5.0&quot;.</li>
-<li>&quot;NATS&quot; - Use the <a href="https://docs.nats.io/reference/protocols/client/">NATS</a> protocol.</li>
-<li>&quot;KAFKA&quot; - Use the <a href="https://kafka.apache.org/protocol">Apache Kafka</a> protocol.</li>
+<li><code>HTTP</code> - Use this identifier without a version suffix for HTTP/1.1,
+HTTP/2 and HTTP/3.</li>
+<li><code>AMQP/1.0</code> - Use the <a href="https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html">AMQP 1.0</a> protocol. AMQP draft versions
+before 1.0 (e.g. 0.9) are <em>not</em> AMQP.</li>
+<li><code>MQTT/3.1.1</code>, <code>MQTT/5.0</code> - Use the MQTT <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html">3.1.1</a> or
+<a href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html">5.0</a> protocol.</li>
+<li><code>NATS</code> - Use the <a href="https://docs.nats.io/reference/protocols/client/">NATS</a> protocol.</li>
+<li><code>KAFKA</code> - Use the <a href="https://kafka.apache.org/protocol">Apache Kafka</a> protocol.</li>
 </ul>
 <p>All messages inside an Endpoint MUST use this same protocol.</p>
 </li>
@@ -628,14 +628,15 @@ below. For others, refer to the protocol specifications.</p>
 <p>Constraints:</p>
 <ul>
 <li>MUST be a non-empty case-insensitive string.</li>
-<li>SHOULD follow the naming convention <code>&lt;NAME&gt;/&lt;VERSION&gt;</code>,
-whereby <code>&lt;NAME&gt;</code> is the name of the protocol and <code>&lt;VERSION&gt;</code> is the
-version of the protocol.</li>
+<li>Extension protocol identifiers SHOULD follow the naming convention
+<code>&lt;NAME&gt;/&lt;VERSION&gt;</code>, where <code>&lt;NAME&gt;</code> is the protocol name and <code>&lt;VERSION&gt;</code>
+is the protocol version.</li>
 </ul>
 </li>
 <li>
 <p>Examples:</p>
 <ul>
+<li><code>HTTP</code></li>
 <li><code>MQTT/3.1.1</code></li>
 <li><code>AMQP/1.0</code></li>
 <li><code>KAFKA</code></li>
@@ -1085,7 +1086,7 @@ and SHOULD be correlated with a shared <code>channel</code> value.</li>
 Credential values (API keys, usernames, passwords) MUST NOT be stored in
 endpoint metadata and MUST be supplied out-of-band.</p>
 <h5 id="amqp-options">AMQP options <a class="anchor" href="#amqp-options">🔗</a></h5>
-<p>The <a href="#protocoloptionsendpoints">endpoint URIs</a> for &quot;AMQP&quot; endpoints MUST be
+<p>The <a href="#protocoloptionsendpoints">endpoint URIs</a> for <code>AMQP/1.0</code> endpoints MUST be
 valid AMQP URIs using the &quot;amqp&quot; or &quot;amqps&quot; scheme. If the path portion of the
 URI is present, it MUST be a valid AMQP node name according to
 <a href="https://docs.oasis-open.org/amqp/addressing/v1.0/csd01/addressing-v1.0-csd01.html">AMQP Addressing Version 1.0</a>.</p>
@@ -1222,10 +1223,10 @@ the resulting transfers. When it does, the <code>subscriber</code> role refers t
 establishment of the link with the node as source and the <code>consumer</code> role
 refers to the transfers over that link.</p>
 <h5 id="mqtt-options">MQTT options <a class="anchor" href="#mqtt-options">🔗</a></h5>
-<p>The <a href="#protocoloptionsendpoints">endpoint URIs</a> for &quot;MQTT&quot; endpoints MUST be
-valid MQTT URIs using the (informal) &quot;mqtt&quot; or &quot;mqtts&quot; scheme. If the path
-portion of the URI is present, it MUST be a valid MQTT topic name as described
-by <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html">MQTT 3.1.1</a> and <a href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html">MQTT 5.0</a>. The informal
+<p>The <a href="#protocoloptionsendpoints">endpoint URIs</a> for <code>MQTT/3.1.1</code> and <code>MQTT/5.0</code>
+endpoints MUST be valid MQTT URIs using the (informal) &quot;mqtt&quot; or &quot;mqtts&quot; scheme.
+If the URI has a path, it MUST be a valid MQTT topic name as described by
+<a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html">MQTT 3.1.1</a> and <a href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html">MQTT 5.0</a>. The informal
 schemes &quot;tcp&quot; (plain TCP/1883), &quot;ssl&quot; (TLS TCP/8883), and &quot;wss&quot;
 (Websockets/443) MAY also be used, but MUST NOT have a path.</p>
 <p>The following options are defined for MQTT 3.1.1 and MQTT 5.0 endpoints.</p>

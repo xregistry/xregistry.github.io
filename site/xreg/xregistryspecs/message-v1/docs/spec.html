@@ -579,11 +579,12 @@ version of the metadata envelope.</li>
 <ul>
 <li>Type: String</li>
 <li>Description: Identifies a transport protocol to be bound to for this Message.
-Protocols are referenced by name and version as <code>&lt;NAME&gt;/&lt;VERSION&gt;</code>. This
-specification defines a set of common <a href="#message-protocols">message protocol
+This specification defines a set of common <a href="#message-protocols">message protocol
 names</a> that MUST be used for the given protocols, but
 applications MAY define extensions for other protocols on their own. All
-messages inside a group MUST use this same protocol.</li>
+messages inside a group MUST use this same protocol.
+Use <code>AMQP/1.0</code>, <code>MQTT/3.1.1</code>, or <code>MQTT/5.0</code> for AMQP or MQTT, and use
+<code>HTTP</code> without a version suffix for HTTP.</li>
 <li>Constraints:
 <ul>
 <li>If present, MUST be a non-empty case-insensitive string.</li>
