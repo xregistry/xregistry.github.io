@@ -472,7 +472,7 @@
             },
             "documenturl": {
               "name": "documenturl",
-              "type": "string",
+              "type": "url",
               "readonly": true
             }
           },
@@ -807,7 +807,7 @@
             },
             "documenturl": {
               "name": "documenturl",
-              "type": "string",
+              "type": "url",
               "readonly": true
             }
           },
@@ -1142,7 +1142,7 @@
             },
             "documenturl": {
               "name": "documenturl",
-              "type": "string",
+              "type": "url",
               "readonly": true
             }
           },
