@@ -9,6 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-schemaid:document-schema.struct.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/schemas/document-schema.struct.json/versions/v1.0-rc1
-xregistry-txid:ebb3c1113a854ebe
+xregistry-txid:78d1a5b65ab147fe
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/schemas/document-schema.struct.json/versions/v1.0-rc1

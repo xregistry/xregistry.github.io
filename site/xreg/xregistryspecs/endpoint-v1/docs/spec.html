@@ -51,6 +51,7 @@
 <!-- words: cleanstart sessionexpiryinterval topicfilter retainhandling retainaspublished nolocal -->
 <!-- words: sharedsubscriptiongroup keyserializer valueserializer enableautocommit autooffsetreset -->
 <!-- words: serializer subjectfilter queuegroup usernames tenantid configs -->
+<!-- words: stringtemplate -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines an endpoint registry extension to the xRegistry
 document format and API <a href="./../../core-v1/docs/spec.html">specification</a>. An endpoint registry
@@ -317,7 +318,7 @@ this form:</p>
         &quot;receiver-settle-mode&quot;: &quot;first&quot; | &quot;second&quot; ?
 
         # &quot;MQTT/3.1.1&quot; protocol options
-        &quot;topic&quot;: &quot;&lt;STRING&gt;&quot;, ?
+        &quot;topic&quot;: &quot;&lt;STRINGTEMPLATE&gt;&quot;, ?
         &quot;qos&quot;: &lt;UINTEGER&gt;, ?                             # Default: 0
         &quot;retain&quot;: &lt;BOOLEAN&gt;, ?                           # Default: false
         &quot;cleansession&quot;: &lt;BOOLEAN&gt;, ?                     # Default: true
@@ -326,7 +327,7 @@ this form:</p>
         &quot;willmessage&quot;: &quot;&lt;XID&gt;&quot; ?
 
         # &quot;MQTT/5.0&quot; protocol options
-        &quot;topic&quot;: &quot;&lt;STRING&gt;&quot;, ?
+        &quot;topic&quot;: &quot;&lt;STRINGTEMPLATE&gt;&quot;, ?
         &quot;qos&quot;: &lt;UINTEGER&gt;, ?                             # Default: 0
         &quot;retain&quot;: &lt;BOOLEAN&gt;, ?                           # Default: false
         &quot;topicfilter&quot;: &quot;&lt;STRING&gt;&quot;, ?
@@ -1244,11 +1245,11 @@ schemes &quot;tcp&quot; (plain TCP/1883), &quot;ssl&quot; (TLS TCP/8883), and &q
 <tbody>
 <tr>
 <td><code>topic</code></td>
-<td>string</td>
+<td><code>stringtemplate</code></td>
 <td>✓</td>
 <td>-</td>
 <td>-</td>
-<td>Concrete publish topic name.</td>
+<td>Publish topic name after placeholder substitution.</td>
 </tr>
 <tr>
 <td><code>topicfilter</code></td>

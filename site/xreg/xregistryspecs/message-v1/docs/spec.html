@@ -49,6 +49,7 @@
 <h1 id="message-definitions-registry-service---version-10-rc4">Message Definitions Registry Service - Version 1.0-rc4 <a class="anchor" href="#message-definitions-registry-service---version-10-rc4">🔗</a></h1>
 <!-- words: formatvalidated compatibilityvalidated -->
 <!-- words: formatvalidatedreason compatibilityvalidatedreason -->
+<!-- words: stringtemplate -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines a message and event catalog extension to the
 xRegistry document format and API <a href="./../../core-v1/docs/spec.html">specification</a>. The
@@ -244,17 +245,16 @@ pattern used in this model is that the attribute can have a name, a
 description, a type and a value. Setting a value makes that value constant for
 all instances of that message, which is useful for discriminators like AMQP’s
 subject property or CloudEvents’ type attribute.</p>
-<p>The <code>uritemplate</code> type permits the values to have embedded placeholders (Level
-1 URI templates), which turns the values into templates for publishers where
-the application inserts context information into designated places. For
-consumers, the templates act as pattern-matching filters and extract
-context values into named variables.</p>
+<p>Use <code>uritemplate</code> for URI templates and <code>stringtemplate</code> for other text with
+placeholders. Publishers can substitute context values for placeholders.
+Consumers can match incoming values against a template and extract the
+matching portions into named variables.</p>
 <h3 id="context-attributes">Context Attributes <a class="anchor" href="#context-attributes">🔗</a></h3>
-<p>The embedded placeholders in values of the <code>uritemplate</code> type can refer to
-context attributes provided by the application environment in which the metadata
-is evaluated. For instance, a message definition might declare a <code>source</code>
-attribute in the <code>envelopemetadata</code> of a CloudEvent, with a <code>uritemplate</code> type
-and a <code>value</code> definition <code>/vehicles/{vin}/systems/{system}/sensor/{sensor}</code>.</p>
+<p>The embedded placeholders in <code>uritemplate</code> and <code>stringtemplate</code> values can
+refer to context attributes provided by the application environment in which
+the metadata is evaluated. For instance, a message definition might declare
+a <code>source</code> attribute in the <code>envelopemetadata</code> of a CloudEvent with type
+<code>uritemplate</code> and value <code>/vehicles/{vin}/systems/{system}/sensor/{sensor}</code>.</p>
 <p>If the application environment from which the message is published provides values
 for the <code>vin</code>, <code>system</code>, and <code>sensor</code> context attributes, those values can be
 easily inserted into the URI template when the message is published. Reversely,
@@ -265,20 +265,22 @@ messages to CloudEvents. An application evaluating message definitions that
 contain both a <code>protocol</code> and an <code>envelope</code> definition might nevertheless
 choose to accept protocol-native messages that are not CloudEvents and then
 use context attributes to map them to the CloudEvents model.</p>
-<p>For example, let there be this definition:</p>
+<p>In the following example, the MQTT model defines <code>user_properties[].value</code>
+as <code>stringtemplate</code>. Each user property supplies a <code>name</code> and a <code>value</code>,
+not a <code>type</code> override.</p>
 <pre><code class="language-json">{
   &quot;protocol&quot;: &quot;MQTT/5.0&quot;,
   &quot;protocoloptions&quot;: {
     &quot;topic_name&quot;: &quot;/store/{storeid}/cashierdesk/{cdid}&quot;,
     &quot;user_properties&quot; : [
-      { &quot;name&quot;: &quot;eventType&quot;, &quot;type&quot;: &quot;uritemplate&quot;, &quot;value&quot;: &quot;{eventType}&quot; }
+      { &quot;name&quot;: &quot;eventType&quot;, &quot;value&quot;: &quot;{eventType}&quot; }
     ]
   },
   &quot;envelope&quot;: &quot;CloudEvents/1.0&quot;,
   &quot;envelopemetadata&quot;: {
-    &quot;type&quot;: { &quot;type&quot;: &quot;uritemplate&quot;, &quot;value&quot;: &quot;{eventType}&quot; },
+    &quot;type&quot;: { &quot;type&quot;: &quot;stringtemplate&quot;, &quot;value&quot;: &quot;{eventType}&quot; },
     &quot;source&quot;: { &quot;type&quot;: &quot;uritemplate&quot;, &quot;value&quot;: &quot;{storeid}&quot; },
-    &quot;subject&quot;: { &quot;type&quot;: &quot;uritemplate&quot;, &quot;value&quot;: &quot;{cdid}&quot; }
+    &quot;subject&quot;: { &quot;type&quot;: &quot;stringtemplate&quot;, &quot;value&quot;: &quot;{cdid}&quot; }
   }
 }
 </code></pre>
@@ -980,11 +982,11 @@ with the message definition.</li>
 </ul>
 </li>
 </ul>
-<p>If the <code>type</code> property has the value <code>uritemplate</code>, <code>value</code> MAY contain
-placeholders. As defined in <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> (Level 1), the placeholders MUST
-be enclosed in curly braces (<code>{</code> and <code>}</code>), and each placeholder name MUST be a
-non-empty string containing only alphanumeric characters and underscores.
-Placeholders that are used multiple times in the same message definition MUST
+<p>If <code>type</code> is <code>uritemplate</code> or <code>stringtemplate</code>, <code>value</code> MAY contain
+placeholders. Message declarations use placeholders of the form <code>{name}</code>,
+where <code>name</code> MUST contain one or more ASCII letters, digits, or underscores.
+This is the simple form of Level 1 <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> expressions.
+Placeholders used multiple times in the same message definition MUST
 represent identical values.</p>
 <p>When validating a message property against this value, the placeholders act as
 wildcards. For example, the value <code>{foo}/bar</code> would match the value <code>abc/bar</code>
@@ -1077,10 +1079,11 @@ For example, a declaration MAY use <code>uri</code> instead of <code>uritemplate
 <code>source</code> that does not use placeholders, or constrain <code>subject</code> to <code>uri</code>.
 The resulting attribute value still follows the CloudEvents rules.</li>
 </ul>
-<p>The values of all <code>string</code> and <code>uritemplate</code>-typed attributes MAY contain
-placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1 URI Template syntax. When the
-same placeholder is used in multiple properties, the value of the placeholder
-is assumed to be identical.</p>
+<p>Use <code>stringtemplate</code> for an <code>id</code>, <code>type</code>, or <code>subject</code> template that does not
+represent a URI.</p>
+<p>CloudEvents attribute declarations of type <code>stringtemplate</code> or <code>uritemplate</code>
+MAY contain placeholders as described under <a href="#value"><code>value</code></a>. Values declared
+as <code>string</code> are literal; braces do not trigger substitution.</p>
 <p>The following shows the format of a CloudEvents &quot;envelopemetadata&quot; section for
 a message (see the <a href="./model.json">model file</a> for the complete definition):</p>
 <pre><code class="language-yaml">&quot;envelope&quot;: &quot;CloudEvents/1.0&quot;,
@@ -1190,7 +1193,7 @@ properties as defined below:</p>
 </tr>
 <tr>
 <td><code>status</code></td>
-<td><code>string</code></td>
+<td><code>stringtemplate</code></td>
 <td>The HTTP status code (e.g., &quot;200&quot;)</td>
 </tr>
 </tbody>
@@ -1198,19 +1201,18 @@ properties as defined below:</p>
 <p>HTTP allows for multiple headers with the same name. The <code>headers</code> property is
 therefore an array of objects with <code>name</code> and <code>value</code> properties. The <code>name</code>
 property is a string that MUST be a valid HTTP header name.</p>
-<p>The <code>query</code> property is an array of objects with string <code>name</code> and <code>value</code>
-properties. The <code>name</code> property MUST be a valid HTTP query parameter name.</p>
+<p>The <code>query</code> property is an array of objects with a <code>string</code> <code>name</code> and a
+<code>stringtemplate</code> <code>value</code>. The <code>name</code> property MUST be a valid HTTP query
+parameter name.</p>
 <p>The <code>path</code> property is a URI template.</p>
 <p>The <code>method</code> property is a string that MUST be a valid HTTP method.</p>
-<p>The <code>status</code> property is a string containing the numeric HTTP response status
-code, such as <code>200</code>; it MUST NOT contain the reason phrase. After any
-placeholder substitution, it MUST be a valid HTTP response code. The <code>status</code>
+<p>After any placeholder substitution, <code>status</code> MUST be a valid numeric HTTP
+response status code, such as <code>200</code>, without the reason phrase. The <code>status</code>
 and <code>method</code> properties are mutually exclusive and MUST NOT be present at the
 same time.</p>
-<p>The values of all <code>string</code> and <code>uritemplate</code>-typed properties, HTTP headers, and
-query parameters MAY contain placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1
-URI Template syntax. When the same placeholder is used in multiple properties,
-the value of the placeholder is assumed to be identical.</p>
+<p>Values of <code>string</code>, <code>stringtemplate</code>, and <code>uritemplate</code> properties, HTTP
+headers, and query parameters MAY contain placeholders as described under
+<a href="#value"><code>value</code></a>.</p>
 <p>The following example defines a message that is sent over HTTP:</p>
 <pre><code class="language-yaml">{
   &quot;protocol&quot;: &quot;HTTP&quot;,
@@ -1283,10 +1285,12 @@ as defined below:</p>
 </tbody>
 </table>
 <p>As in AMQP, all sections and properties are OPTIONAL.</p>
-<p>The values of all <code>string</code>, <code>uri</code>, and <code>uritemplate</code>-typed properties
-MAY contain placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1 URI Template
-syntax. When the same placeholder is used in multiple properties, the value of
-the placeholder is assumed to be identical.</p>
+<p>Values of <code>string</code>, <code>stringtemplate</code>, <code>uri</code>, and <code>uritemplate</code> properties
+MAY contain placeholders as described under <a href="#value"><code>value</code></a>.</p>
+<p>The custom <code>application-properties</code>, <code>message-annotations</code>,
+<code>delivery-annotations</code>, and <code>footer</code> maps support <code>stringtemplate</code> for
+text templates and <code>uritemplate</code> for URI templates. Both produce AMQP
+string values; the declaration type controls template expansion.</p>
 <p>Example for an AMQP 1.0 message type that declares a fixed <code>subject</code> (analogous
 to CloudEvents' <code>type</code>), a custom property, and a <code>content-type</code> of
 <code>application/json</code> without declaring a schema reference in the message
@@ -1345,7 +1349,7 @@ following properties are defined, with type constraints:</p>
 </tr>
 <tr>
 <td><code>to</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>address of the node to send the message to</td>
 </tr>
 <tr>
@@ -1355,7 +1359,7 @@ following properties are defined, with type constraints:</p>
 </tr>
 <tr>
 <td><code>reply-to</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>address of the node to which the receiver of this message ought to send replies</td>
 </tr>
 <tr>
@@ -1390,22 +1394,22 @@ following properties are defined, with type constraints:</p>
 </tr>
 <tr>
 <td><code>reply-to-group-id</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>group-id to which the receiver of this message ought to send replies to</td>
 </tr>
 </tbody>
 </table>
 <p>The <code>message-id</code> declaration's <code>type</code> specifies the AMQP type to which the
 xRegistry value is projected. It permits <code>ulong</code>, <code>uuid</code>, <code>binary</code>, <code>string</code>,
-and <code>uritemplate</code>; <code>uritemplate</code> is a template for an AMQP <code>string</code>. A <code>value</code>
-constraint for the <code>message-id</code> property SHOULD NOT be defined in the message
-definition except for the case where the <code>message-id</code> is a <code>uritemplate</code>.</p>
-<p>The <code>user-id</code> declaration permits the <code>binary</code>, <code>string</code>, and <code>uritemplate</code>
+and <code>stringtemplate</code>; <code>stringtemplate</code> is a template for an AMQP <code>string</code>.
+A <code>value</code> constraint for the <code>message-id</code> property SHOULD NOT be defined in
+the message definition except when <code>message-id</code> is a <code>stringtemplate</code>.</p>
+<p>The <code>user-id</code> declaration permits the <code>binary</code>, <code>string</code>, and <code>stringtemplate</code>
 types. Its native AMQP type remains <code>binary</code>. For both properties, a binary
 <code>value</code> encoded as JSON MUST use the Base64 encoding defined in
 <a href="https://www.rfc-editor.org/rfc/rfc4648#section-4">RFC 4648, Section 4</a>.</p>
 <p>The <code>correlation-id</code> declaration permits the <code>binary</code>, <code>string</code>, and
-<code>uritemplate</code> types. A binary <code>value</code> encoded as JSON MUST use the Base64
+<code>stringtemplate</code> types. A binary <code>value</code> encoded as JSON MUST use the Base64
 encoding defined in <a href="https://www.rfc-editor.org/rfc/rfc4648#section-4">RFC 4648, Section 4</a>.</p>
 <p>The xRegistry <code>content-type</code> declaration uses <code>string</code> for MIME values such
 as <code>application/json</code>. Its native AMQP encoding remains as defined by
@@ -1512,7 +1516,7 @@ indicate whether the property is supported for the respective MQTT version.</p>
 </tr>
 <tr>
 <td><code>topic_name</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>yes</td>
 <td>yes</td>
 <td>Topic name</td>
@@ -1533,14 +1537,14 @@ indicate whether the property is supported for the respective MQTT version.</p>
 </tr>
 <tr>
 <td><code>response_topic</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>no</td>
 <td>yes</td>
 <td>Response topic</td>
 </tr>
 <tr>
 <td><code>correlation_data</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>no</td>
 <td>yes</td>
 <td>Correlation data</td>
@@ -1554,7 +1558,7 @@ indicate whether the property is supported for the respective MQTT version.</p>
 </tr>
 <tr>
 <td><code>content_type</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>no</td>
 <td>yes</td>
 <td>MIME content type of the payload</td>
@@ -1572,11 +1576,10 @@ indicate whether the property is supported for the respective MQTT version.</p>
 exclusive and MUST NOT be present at the same time.</p>
 <p>Like HTTP, MQTT allows for multiple user properties with the same name,
 so the <code>user_properties</code> property is an array of objects, each of which
-contains a single property name and value.</p>
-<p>The values of all <code>string</code> and <code>uritemplate</code>-typed properties and
-user properties MAY contain placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1
-URI Template syntax. When the same placeholder is used in multiple properties,
-the value of the placeholder is assumed to be identical.</p>
+contains a single property <code>name</code> of type <code>string</code> and a <code>value</code> of type
+<code>stringtemplate</code>.</p>
+<p>Values of <code>string</code> and <code>stringtemplate</code> properties and user properties MAY
+contain placeholders as described under <a href="#value"><code>value</code></a>.</p>
 <p>The following example shows a message with the &quot;MQTT/5.0&quot; protocol, asking for
 QoS 1 delivery, with a topic name of &quot;mytopic&quot;, and a user property of
 &quot;my-application-property&quot; with a value of &quot;my-application-property-value&quot;:</p>
@@ -1614,7 +1617,7 @@ corresponding to the application properties collection of other protocols.</p>
 <tbody>
 <tr>
 <td><code>topic</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>The topic the record will be appended to</td>
 </tr>
 <tr>
@@ -1624,7 +1627,7 @@ corresponding to the application properties collection of other protocols.</p>
 </tr>
 <tr>
 <td><code>key</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>The key that is associated with the record, UTF-8 encoded</td>
 </tr>
 <tr>
@@ -1644,10 +1647,8 @@ present at the same time.</p>
 <p>The <code>partition</code> property is included because there are cases where applications
 use partitions explicitly for addressing and routing messages within the scope
 of a topic.</p>
-<p>The values of all <code>string</code>- and <code>uritemplate</code>-typed properties
-and headers MAY contain placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1 URI
-Template syntax. When the same placeholder is used in multiple properties,
-the value of the placeholder is assumed to be identical.</p>
+<p>Values of <code>string</code> and <code>stringtemplate</code> properties and headers MAY contain
+placeholders as described under <a href="#value"><code>value</code></a>.</p>
 <p>Example:</p>
 <pre><code class="language-yaml">{
   &quot;protocol&quot;: &quot;Kafka&quot;,
@@ -1674,12 +1675,12 @@ elements of the NATS message for the <code>HPUB</code> operation.</p>
 <tbody>
 <tr>
 <td><code>subject</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>The subject the message will be published to</td>
 </tr>
 <tr>
 <td><code>reply-to</code></td>
-<td><code>uritemplate</code></td>
+<td><code>stringtemplate</code></td>
 <td>The subject the receiver ought to reply to</td>
 </tr>
 <tr>
@@ -1689,10 +1690,8 @@ elements of the NATS message for the <code>HPUB</code> operation.</p>
 </tr>
 </tbody>
 </table>
-<p>The values of all <code>string</code>- and <code>uritemplate</code>-typed properties
-and headers MAY contain placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1 URI
-Template syntax. When the same placeholder is used in multiple properties,
-the value of the placeholder is assumed to be identical.</p>
+<p>Values of <code>string</code> and <code>stringtemplate</code> properties and headers MAY contain
+placeholders as described under <a href="#value"><code>value</code></a>.</p>
 <p>Example:</p>
 <pre><code class="language-yaml">{
   &quot;protocol&quot;: &quot;NATS&quot;,

@@ -54,6 +54,7 @@
 <!-- words: myarray myobject txid -->
 <!-- words: href schemaregistry missingschema webpage -->
 <!-- words: bnvsba documenturl -->
+<!-- words: stringtemplate -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines an extensible model for managing metadata
 registries. The metadata artifacts can be for any purpose, such as schemas
@@ -206,6 +207,7 @@ information about each data type):</p>
 <li><code>&lt;MAP&gt;</code></li>
 <li><code>&lt;OBJECT&gt;</code></li>
 <li><code>&lt;STRING&gt;</code></li>
+<li><code>&lt;STRINGTEMPLATE&gt;</code></li>
 <li><code>&lt;TIMESTAMP&gt;</code></li>
 <li><code>&lt;UINTEGER&gt;</code></li>
 <li><code>&lt;URI&gt;</code></li>
@@ -858,6 +860,13 @@ characters (<code>[a-z0-9]</code>), <code>:</code>, <code>-</code>, <code>_</cod
 <li><code>object</code> - a nested entity made up of a set of attributes of these data
 types.</li>
 <li><code>string</code> - sequence of Unicode characters.</li>
+<li><code>stringtemplate</code> - a Unicode string that MAY contain Level 1 template
+expressions as defined in
+<a href="https://www.rfc-editor.org/rfc/rfc6570#section-1.2">RFC 6570</a>. Expansion
+follows the RFC's simple string expansion rules, except that neither
+literal text nor substituted values are percent-encoded. The result is
+text and need not be a URI. For example, <code>text/plain; charset={encoding}</code>
+can expand to a media type.</li>
 <li><code>timestamp</code> - an <a href="https://tools.ietf.org/html/rfc3339">RFC3339</a> timestamp.
 Use of a <code>time-zone</code> notation is RECOMMENDED. All timestamps returned by
 a server MUST be normalized to UTC to allow for easy (and consistent)
@@ -868,8 +877,9 @@ comparisons.</li>
 4.3</a>.</li>
 <li><code>urirelative</code> - relative URI as defined in <a href="https://tools.ietf.org/html/rfc3986#section-4.2">RFC 3986 Section
 4.2</a>.</li>
-<li><code>uritemplate</code> - URI Template as defined in
-<a href="https://tools.ietf.org/html/rfc6570#section-3.2.1">RFC 6570 Section 3.2.1</a>.</li>
+<li><code>uritemplate</code> - a URI Template as defined in
+<a href="https://www.rfc-editor.org/rfc/rfc6570#section-2">RFC 6570</a>. For example,
+<code>/devices/{id}</code> expands to a relative URI reference.</li>
 <li><code>url</code> - an absolute URL (<code>urlabsolute</code>) or relative URL (<code>urlrelative</code>).</li>
 <li><code>urlabsolute</code> - an absolute URI as defined in <a href="https://datatracker.ietf.org/doc/html/rfc3986#section-4.3">RFC 3986 Section
 4.3</a> with the
@@ -908,6 +918,7 @@ this is specified is out of scope of this specification.</p>
 <li><code>decimal</code></li>
 <li><code>integer</code></li>
 <li><code>string</code>,</li>
+<li><code>stringtemplate</code></li>
 <li><code>timestamp</code></li>
 <li><code>uinteger</code></li>
 <li><code>uri</code></li>
