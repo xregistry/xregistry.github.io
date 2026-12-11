@@ -53,7 +53,7 @@
 <!-- words: matchversions excludeall subnamespaces -->
 <!-- words: myarray myobject txid -->
 <!-- words: href schemaregistry missingschema webpage -->
-<!-- words: documenturl -->
+<!-- words: bnvsba documenturl -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines an extensible model for managing metadata
 registries. The metadata artifacts can be for any purpose, such as schemas
@@ -1120,16 +1120,17 @@ of the existing entity. Then the existing entity would be deleted.</p>
 <p>Type: URL</p>
 </li>
 <li>
-<p>Description: A server-generated unique URL referencing the current entity.</p>
+<p>Description: A server-generated URL referencing the current entity.</p>
 <ul>
-<li>Each entity in the Registry MUST have a unique <code>self</code> URL value that
-locates the entity in the Registry hierarchy and from where the entity can
-be retrieved.</li>
+<li>In API view, each entity in the Registry MUST have a unique <code>self</code> URL
+value that locates the entity in the Registry hierarchy and from where the
+entity can be retrieved.</li>
 <li>When specified as an absolute URL, it MUST be based on the URL of the
 Registry root appended with the hierarchy path of the Registry
 entities/collections leading to the entity (its <code>xid</code> value).</li>
-<li>When specified as a relative URL, it MUST end with the entity's <code>xid</code>
-value.</li>
+<li>When specified as a relative URL other than a document-view fragment
+pointer, it MUST end with the entity's <code>xid</code> value. Document-view fragment
+pointers are response-local and are not subject to this suffix requirement.</li>
 </ul>
 </li>
 <li>
@@ -1153,7 +1154,8 @@ this might manifest itself for HTTP.</li>
 <p>Document View Constraints:</p>
 <ul>
 <li>REQUIRED.</li>
-<li>MUST be immutable.</li>
+<li>Its value MAY differ between responses with different document roots;
+however, its effective value MUST be immutable.</li>
 <li>MUST be a relative URL of the form <code>#JSON-POINTER</code> where the <code>JSON-POINTER</code>
 locates this entity within the current document. See <a href="#doc-flag">Doc Flag</a>
 for more information.</li>
@@ -2163,7 +2165,7 @@ case-insensitive compatibility rules supported by that <code>format</code>. The 
 include a <code>*</code> (wildcard) character that matches zero or more instances of any
 character at that location in the string. Similar to a <code>.*</code> in regular
 expressions.</p>
-<p>An error
+<p>When configuring this capability, an error
 (<a href="#capability_error">capability_error</a>) MUST be generated if a specified
 key/format isn't in Capabilities <code>formats</code> list or the compatibility rule
 specified is not supported for that <code>format</code> (i.e. that combination of
@@ -3297,14 +3299,25 @@ any <code>compatibility</code> checking.</p>
 <p>Constraints:</p>
 <ul>
 <li>OPTIONAL.</li>
-<li>If present, MUST be a case-insensitive non-empty value from the Registry's
+<li>If present, MUST be a case-insensitive non-empty string.</li>
+<li>The Registry's
 <a href="#compatibilities-capability"><code>capabilities.compatibilities</code></a> values
-for the set of <code>format</code> values used by the Versions of the Resource.</li>
-<li>When changing the value of this attribute, it MUST be applied to all
-Versions of the Resource, and an error
-(<a href="#compatibility_violation">compatibility_violation</a>) MUST be generated
-if any Version can not conform to the requirements of the specified
-compatibility value.</li>
+describe which format/compatibility checks are available. When
+<code>validatecompatibility</code> is <code>true</code> and a Version has a <code>format</code>, the server
+MUST reject the request if <code>strictvalidation</code> is <code>true</code> and an applicable
+compatibility check cannot be performed for a reason listed in the
+<a href="#compatibilityvalidated-attribute"><code>compatibilityvalidated</code></a> rules.
+If <code>strictvalidation</code> is <code>false</code>, those conditions require an unchecked
+result with a reason instead.
+When <code>validatecompatibility</code> is <code>false</code>, the server MUST NOT perform
+compatibility checks, and <code>compatibilityvalidated</code> and
+<code>compatibilityvalidatedreason</code> MUST be absent.</li>
+<li>When an operation changes this attribute, the server MUST revalidate every
+Version of the Resource to which compatibility validation applies against
+the new value, including Versions the operation does not otherwise modify.
+If any Version fails validation, the server MUST reject the entire
+operation with a <a href="#compatibility_violation"><code>compatibility_violation</code></a>
+error, leaving <code>compatibility</code> unchanged, regardless of <code>strictvalidation</code>.</li>
 </ul>
 </li>
 </ul>
@@ -3958,6 +3971,11 @@ format as the serialization of the Version entity.</li>
 <li>MUST NOT be present if the Resource type's
 <a href="./model.html#groupsstringresourcesstringhasdocument"><code>hasdocument</code> aspect</a>
 is set to <code>false</code>.</li>
+<li>MUST NOT be used to represent a non-empty document as the JSON value
+<code>null</code>. Instead, <code>&lt;RESOURCE&gt;base64</code> MUST carry the original document bytes
+so that a subsequent request does not interpret the document as empty.
+This constraint applies even when a <code>json</code> mapping selects the
+representation, and does not require the <code>binary</code> flag.</li>
 </ul>
 </li>
 </ul>
@@ -3968,10 +3986,9 @@ is set to <code>false</code>.</li>
 </li>
 <li>
 <p>Description: This attribute is a base64 encoding of the corresponding
-Version's domain-specific document. If the Version's document (which is
-stored as an array of bytes) is not conformant with the format being used
-to serialize the Version (e.g. as a JSON value), then this attribute MUST be
-used instead of the <code>&lt;RESOURCE&gt;</code> attribute.</p>
+Version's domain-specific document. If the document cannot be represented
+using <code>&lt;RESOURCE&gt;</code> under the representation rules above, then
+this attribute MUST be used instead.</p>
 </li>
 <li>
 <p>Constraints:</p>
@@ -3988,6 +4005,18 @@ is set to <code>false</code>.</li>
 </ul>
 </li>
 </ul>
+<p>For example, the four document bytes <code>null</code> can be supplied through the
+Resource or Version's domain-specific document body, or through a non-null
+<code>&lt;RESOURCE&gt;base64</code> value in a metadata request. For a <code>file</code> Resource, the
+following metadata field carries those bytes:</p>
+<pre><code class="language-json">{
+  &quot;filebase64&quot;: &quot;bnVsbA==&quot;
+}
+</code></pre>
+<p>An explicit <code>&quot;file&quot;: null</code> in a request still requests an empty document, as
+defined in <a href="#resource-attribute-processing"><code>&lt;RESOURCE&gt;*</code> Attribute Processing</a>.
+A JSON string whose contents are <code>null</code> has the JSON value <code>&quot;null&quot;</code>, not
+<code>null</code>, so this exception does not apply to it.</p>
 <h4 id="documenturl-attribute"><code>documenturl</code> Attribute <a class="anchor" href="#documenturl-attribute">🔗</a></h4>
 <ul>
 <li>

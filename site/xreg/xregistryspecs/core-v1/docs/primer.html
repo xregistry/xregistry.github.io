@@ -919,12 +919,22 @@ IDs that differ only by case within the same parent.</p>
 <h3 id="109-why-are-group-and-resource-type-names-more-restricted">10.9. Why are Group and Resource type names more restricted? <a class="anchor" href="#109-why-are-group-and-resource-type-names-more-restricted">🔗</a></h3>
 <p>Attribute names and key names are limited to 63 characters, so why are some
 Group and Resource names limited to less? Because when they appear as part of
-attribute names and they can be appended with phrases like <code>url</code>, <code>count</code>
-or <code>base64</code>, and they still have to fit within the 63-character limit, and so
-we need to take into account the length of those phrases. As a result, Group
-type singular names are limited to 61 characters.
-Group type plural names and Resource type singular and plural names are
-limited to 57 characters.</p>
+attribute names and they can be appended with phrases like <code>url</code>, <code>count</code>,
+<code>base64</code> or <code>id</code>, and they still have to fit within the 63-character limit,
+and so we need to take into account the length of those phrases. How much
+room has to be reserved depends on which phrases are appended to that
+particular kind of name, so exactly one bound is stated for each kind:</p>
+<ul>
+<li>A Group type's singular name (<code>&lt;GROUP&gt;</code>) is limited to 61 characters. The
+only Core attribute name derived from it is <code>&lt;GROUP&gt;id</code>, so only the
+two-character <code>id</code> phrase has to be accounted for.</li>
+<li>A Group type's plural name (<code>&lt;GROUPS&gt;</code>), and both the singular and plural
+names of a Resource type (<code>&lt;RESOURCE&gt;</code> and <code>&lt;RESOURCES&gt;</code>), are limited to
+57 characters, because longer phrases are appended to them, for example in
+<code>&lt;RESOURCE&gt;base64</code>.</li>
+</ul>
+<p>The <a href="./model.html#registry-model">Registry Model</a> states these same bounds
+normatively.</p>
 <h3 id="1010-choosing-unique-group-and-resource-names">10.10. Choosing unique Group and Resource names <a class="anchor" href="#1010-choosing-unique-group-and-resource-names">🔗</a></h3>
 <p>Aside from choosing names that give some descriptive meaning to the purpose
 of these entities, care should be taken when choosing names for entities that
