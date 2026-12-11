@@ -104,13 +104,13 @@ not constrained by this specification.</p>
 </li>
 </ul>
 <h2 id="server-response">Server Response <a class="anchor" href="#server-response">🔗</a></h2>
-<p>When a server returns a subset of records, it MAY include additional attributes
-to help the client retrieve the additional subsets of records.</p>
+<p>When a server returns a subset of records and more records remain, it MUST
+provide a <code>next</code> link so the client can retrieve the next subset. Other
+relations MAY be offered as described below.</p>
 <h3 id="server-attributes">Server Attributes <a class="anchor" href="#server-attributes">🔗</a></h3>
-<p>The following list of attributes MAY be included in a server's response to
-a client's request for a set of records. The location and syntax of how these
-attribute appear in response messages will be defined by the protocol binding
-being used.</p>
+<p>The following attributes describe a server's response to a request for a set
+of records. Their individual constraints and the protocol binding determine
+which attributes are present.</p>
 <p>Note: in the examples listed below, the use of certain query parameters
 in the sample response message's <code>Link</code> URL, such as <code>pos</code>, is an
 implementation detail of the server. How the server encodes the information it
@@ -119,16 +119,22 @@ specification.</p>
 <h4 id="link">link <a class="anchor" href="#link">🔗</a></h4>
 <ul>
 <li>Type: <code>URI-Reference</code></li>
-<li>Description: A URI-Reference to another subset of records. The relationship
-of the subset to the current subset MUST be specified by the
-<a href="#rel"><code>rel</code> attribute</a>. This value is meant to be treated as an opaque
-value by the client. If a client uses this value in a subsequent request
-then it MUST use it as it was provided by the server. Any attempt to modify
-its value, or attributes (such as query parameters), is not defined by this
+<li>Description: A URI-Reference to a subset of records. The relationship
+of the target subset to the current subset MUST be specified by the <code>rel</code>
+attribute. This value is meant to be treated as an opaque value by the
+client. If a client uses this value in a subsequent request then it
+MUST use it as it was provided by the server. Any attempt to modify its
+value, or attributes (such as query parameters), is not defined by this
 specification and the results from the server are undefined.</li>
 <li>Constraints:
 <ul>
 <li>REQUIRED if any pagination metadata is included in a response message.</li>
+<li>A <code>next</code> link MUST be present if more records remain after the current
+subset, and MUST NOT be present at the end of the set.</li>
+<li>A <code>prev</code> link MUST NOT be present at the start of the set, and MAY be
+present otherwise.</li>
+<li><code>first</code> and <code>last</code> links are OPTIONAL, subject to the single-response
+recommendations for <a href="#rel"><code>rel</code></a>.</li>
 <li>MUST be a URI-Reference as defined in
 <a href="https://tools.ietf.org/html/rfc3986">RFC3986</a>.</li>
 </ul>
@@ -149,9 +155,10 @@ specification and the results from the server are undefined.</li>
 <li>
 <p>Description: A string representing the relationship between the records
 available via the <code>link</code> URI-Reference and the current subset of records.
-This specification uses the following values as defined by
-<a href="https://www.iana.org/assignments/link-relations">Link Relations Registry</a>:
-in <a href="https://tools.ietf.org/html/rfc5988">RFC5988</a>:</p>
+This attribute adheres to the relation type as defined in section 3.3
+of <a href="https://www.rfc-editor.org/rfc/rfc8288#section-3.3">RFC8288</a>.
+This specification uses the following values, which are registered in the
+<a href="https://www.iana.org/assignments/link-relations/link-relations.xhtml">IANA Link Relation Types registry</a>:</p>
 <ul>
 <li><code>next</code> - indicates the next subset of records in the sequence of records
 being returned.</li>
@@ -175,8 +182,8 @@ specification, additional values MAY be defined.</p>
 <p>Constraints:</p>
 <ul>
 <li>REQUIRED if the <code>link</code> attribute is present.</li>
-<li>If present, MUST be a non-empty string conformant with:
-<a href="https://www.iana.org/assignments/link-relations">Link Relations Registry</a>.</li>
+<li>MUST be a non-empty string as defined by <code>relation-type</code> in
+<a href="https://www.rfc-editor.org/rfc/rfc8288#section-3.3">RFC8288</a>.</li>
 <li>If the current subset of records is not the last set of records for the
 pagination sequence, then a <code>next</code> Link attribute MUST be included in the
 response message.</li>
@@ -220,7 +227,8 @@ messages in the set.</li>
 <li>Constraints:
 <ul>
 <li>OPTIONAL.</li>
-<li>If present, MUST be an unsigned integer.</li>
+<li>If present, MUST be an unsigned 64-bit integer. Zero is a valid count for
+an empty result set.</li>
 <li>STRONGLY RECOMMENDED to appear on the <code>self</code> Link attribute.</li>
 <li>MAY be present for other Link attributes, and if so, it MUST be the same
 value for all Link attributes within the same message.</li>
@@ -230,6 +238,7 @@ attributes and messages in which it appears.</li>
 </ul>
 </li>
 </ul>
+<p>An omitted count does not mean zero.</p>
 <h4 id="offset">offset <a class="anchor" href="#offset">🔗</a></h4>
 <ul>
 <li>Type: <code>Unsigned 64-bit Integer</code></li>
@@ -297,21 +306,22 @@ Link MUST NOT be included in the response.</li>
 <li>If the response does not include the start of the set of records, then the
 <code>prev</code> Link MAY be included in the response.</li>
 <li>The <code>first</code> Link MAY appear in any response.</li>
-<li>If the response refers to the end of the set of records, then the <code>next</code>
+<li>If no more records remain after the current subset, then the <code>next</code>
 Link MUST NOT be included in the response.</li>
-<li>If the response does not refer to the end of the set of records, then the
+<li>If more records remain after the current subset, then the
 <code>next</code> Link MUST be included in the response.</li>
 <li>The <code>last</code> Link MAY appear in any response.</li>
 <li>The response MAY include the <code>expires</code> attribute in any response as an
-HTTP &quot;Expires&quot; header. If present, it MUST adhere to the HTTP-date format
-specified for
-<a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.3">Expires in RFC9111</a>.</li>
+HTTP &quot;Expires&quot; header. The generic attribute is a <code>Timestamp</code>; in this
+binding its value MUST be converted to an HTTP-date, as defined in
+<a href="https://www.rfc-editor.org/rfc/rfc9111#section-5.3">RFC9111, section 5.3</a>
+and <a href="https://www.rfc-editor.org/rfc/rfc9110#section-5.6.7">RFC9110, section 5.6.7</a>.</li>
 <li>It is STRONGLY RECOMMENDED that all responses include the <code>self</code> Link with
 the <code>offset</code>, <code>limit</code> and <code>count</code> attributes.</li>
 </ul>
 <p>Links in server response messages MUST appear as HTTP headers using the format
-described in <a href="https://tools.ietf.org/html/rfc8288">RFC8288</a>, and adhere to
-the following form:</p>
+described in <a href="https://www.rfc-editor.org/rfc/rfc8288#section-3">RFC8288</a>, and
+adhere to the following form:</p>
 <pre><code>Link: &lt;URL&gt;;rel=STRING;offset=UINT;limit=UINT;count=UINT
 </code></pre>
 <p>Where:</p>
@@ -345,7 +355,7 @@ Expires: Wed, 01 Dec 2021 16:00:00 GMT
 ... second 10 records ...
 </code></pre>
 <p>If the complete result set was only 5 records, then only the <code>self</code> Link header
-might included in the first response:</p>
+might be included in the response:</p>
 <pre><code>Link: &lt;http://example.com?seq=29182&gt;;rel=self;offset=0;limit=10;count=5
 </code></pre>
 <h3 id="iterating-over-the-record-set">Iterating over the record set <a class="anchor" href="#iterating-over-the-record-set">🔗</a></h3>
@@ -354,6 +364,8 @@ returned from the server to iterate through the full set of records.
 Typically, the client will use the <code>next</code> Link from each response to retrieve
 the next subset of records until a response is returned without a <code>next</code> Link -
 indicating that it has reached the end.</p>
+<p>Absence of <code>count</code>, or an empty current page, MUST NOT be interpreted as the end
+when a <code>next</code> Link is present.</p>
 <p>For each record set returned, typically, the client will use the <code>self</code> Link's
 metadata in any end-user facing interfaces to indicate which page they are
 viewing. For example, using the above example's 2nd response's metadata:</p>

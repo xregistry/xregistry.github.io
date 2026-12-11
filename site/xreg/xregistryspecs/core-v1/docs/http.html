@@ -50,6 +50,7 @@
 <!-- words: validatecompatibility validateformat -->
 <!-- words: compat formatvalidated compatibilityvalidated -->
 <!-- words: compat formatvalidatedreason compatibilityvalidatedreason -->
+<!-- words: caf custommap hh tchar -->
 <!-- words: mymap myheader spacey txid -->
 <!-- words: documenturl detailsurl blobcreated blobservice -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
@@ -141,7 +142,12 @@ model and semantics that apply to all protocols.</p>
 </ul>
 </li>
 <li><a href="#request-flags--query-parameters">Request Flags / Query Parameters</a></li>
-<li><a href="#http-header-processing">HTTP Header Processing</a></li>
+<li><a href="#http-header-processing">HTTP Header Processing</a>
+<ul>
+<li><a href="#http-header-names">HTTP Header Names</a></li>
+<li><a href="#http-header-values">HTTP Header Values</a></li>
+</ul>
+</li>
 <li><a href="#error-processing">Error Processing</a></li>
 </ul>
 <h2 id="notations-and-terminology">Notations and Terminology <a class="anchor" href="#notations-and-terminology">🔗</a></h2>
@@ -494,7 +500,10 @@ each map entry MUST appear as a separate HTTP header using a name of
 rules apply:</p>
 <ul>
 <li>When this attribute is serialized as an HTTP header, it MUST use the name
-<code>Content-Type</code> and not <code>xRegistry-contenttype</code>.</li>
+<code>Content-Type</code> and not <code>xRegistry-contenttype</code>.
+Its value MUST follow the native media type grammar, including parameter
+quoting, rather than the xRegistry metadata header encoding described in
+<a href="#http-header-values">HTTP Header Values</a>.</li>
 <li>On an update request when the xRegistry metadata appears in HTTP headers,
 unlike other attributes that will remain unchanged when not specified,
 this attribute MUST be erased if the incoming request does not include
@@ -1393,10 +1402,12 @@ with some of the Resource's xRegistry metadata. To support this, some of the
 Resource's xRegistry metadata MAY appear as HTTP headers in messages.</p>
 <p>On responses, unless otherwise stated, all top-level scalar attributes of the
 Resource SHOULD appear as HTTP headers where the header name is the name of the
-attribute prefixed with <code>xRegistry-</code>. Note, the optionality of this requirement
-is not to allow for servers to decide whether or not to do so, rather it is to
-allow for <a href="#no-code-servers">No-Code Servers</a> that might not be
-able to control the HTTP response headers.</p>
+attribute prefixed with <code>xRegistry-</code>. See the
+<a href="#http-header-names">HTTP Header Names</a> section for more details.
+The optionality of this requirement is not to allow for servers to decide
+whether or not to do so, rather it is to allow for
+<a href="#no-code-servers">No-Code Servers</a> that might not be able to control the
+HTTP response headers.</p>
 <p>When a <code>binary</code> attribute is serialized as an HTTP header, its value MUST be
 Base64 encoded.
 As with other scalar attributes, the string serialization of the attribute name
@@ -1486,10 +1497,9 @@ but not the <code>versions</code> collection itself.</li>
 MUST be the same as the <code>self</code> URL.</li>
 <li>The <code>Content-Location</code> header MAY appear, and if present, MUST reference
 the &quot;default&quot; Version.</li>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 </ul>
 <p>Version serialization will look similar, but without the Resource-level
 attributes, and MUST be of the form:</p>
@@ -1524,10 +1534,9 @@ Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; 
 </code></pre>
 <p>Where:</p>
 <ul>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 </ul>
 <p>Scalar requested Version extension attributes MUST also appear as
 <code>xRegistry-</code> HTTP headers.</p>
@@ -1763,10 +1772,9 @@ Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; 
 <li>If <code>&lt;RESOURCE&gt;url</code> is present then it MUST have the same value as <code>Location</code>.</li>
 <li>If <code>Content-Location</code> is present then it MUST be a URL to the Version of the
 Resource in the <code>versions</code> collection - same as <code>meta.defaultversionurl</code>.</li>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <p>Retrieve a <code>schema</code> Resource as xRegistry metadata:</p>
@@ -1891,10 +1899,9 @@ Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; 
 </code></pre>
 <p>Where:</p>
 <ul>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <p>Create a new Resource:</p>
@@ -1921,7 +1928,7 @@ xRegistry-documenturl: https://example.com/schemagroups/blobservice/schemas/blob
 xRegistry-detailsurl: https://example.com/schemagroups/blobservice/schemas/blobcreated$details
 Location: https://example.com/schemagroups/blobservice/schemas/blobcreated
 Content-Location: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/1
-Content-Disposition: blobcreated
+Content-Disposition: attachment; filename=&quot;blobcreated&quot;
 
 { ... &quot;Blob Created&quot; schema document excluded for brevity ... }
 </code></pre>
@@ -2050,10 +2057,9 @@ Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; 
 </code></pre>
 <p>Where:</p>
 <ul>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <p>Create a new Version:</p>
@@ -2077,7 +2083,7 @@ xRegistry-documenturl: https://example.com/schemagroups/blobservice/schemas/blob
 xRegistry-detailsurl: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/2$details
 Location: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/2
 Content-Location: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/2
-Content-Disposition: blobcreated
+Content-Disposition: attachment; filename=&quot;blobcreated&quot;
 
 { ... &quot;Blob Created&quot; schema document excluded for brevity ... }
 </code></pre>
@@ -2440,10 +2446,9 @@ Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; 
 </code></pre>
 <p>Where:</p>
 <ul>
-<li><code>Content-Disposition</code> SHOULD be present and if so, its <code>filename</code> parameter
-MUST be the <code>&lt;RESOURCE&gt;id</code> value. This allows for HTTP tooling that is not
-aware of xRegistry to know
-the desired filename to use if the HTTP body were to be written to a file.</li>
+<li><code>Content-Disposition</code> SHOULD be present and, if present, MUST carry the
+<code>&lt;RESOURCE&gt;id</code> in its <code>filename</code> parameter as specified in
+<a href="https://www.rfc-editor.org/rfc/rfc6266#section-4">RFC6266, section 4</a>.</li>
 <li><code>Location</code>, if present, and <code>&lt;RESOURCE&gt;url</code> MUST have the same value.</li>
 </ul>
 <p><strong>Examples:</strong></p>
@@ -2599,7 +2604,7 @@ xRegistry-documenturl: https://example.com/schemagroups/blobservice/schemas/blob
 xRegistry-detailsurl: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/v2.0$details
 Location: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/v2.0
 Content-Location: https://example.com/schemagroups/blobservice/schemas/blobcreated/versions/v2.0
-Content-Disposition: blobcreated
+Content-Disposition: attachment; filename=&quot;blobcreated&quot;
 
 { ... &quot;Blob Created&quot; schema document excluded for brevity ... }
 </code></pre>
@@ -2759,20 +2764,94 @@ a collection of Groups, Resources or Versions.</p>
 <pre><code class="language-yaml">?sort=&lt;ATTRIBUTE&gt;[=asc|desc]
 </code></pre>
 <h2 id="http-header-processing">HTTP Header Processing <a class="anchor" href="#http-header-processing">🔗</a></h2>
-<h3 id="http-header-names">HTTP Header Names <a class="anchor" href="#http-header-names">🔗</a></h3>
 <p>Native HTTP headers, such as <code>Content-Type</code>, retain their native syntax and
 encoding. The attribute-value rules below apply to <code>xRegistry-</code> headers.</p>
-<p>The allowable characters for HTTP header name differs from that of what
-xRegistry allows for map-key names. Therefore, any map-key name that appears
-as an HTTP header MUST have those non-HTTP compliant characters percent
-encoded.</p>
-<p>HTTP allowable characters: <code>0-9 a-z a-Z ! # $ % &amp; ' * + - . ^ _ ` | ~</code></p>
-<p>xRegistry allowable map-key names: <code>a-z 0-9 : - _ .</code></p>
-<p>Therefore colons (<code>:</code>) will need to be represented as: <code>%3A</code>.</p>
-<p>Example:</p>
-<p>A map (<code>mymap</code>) with a key name of: <code>org:team</code> would appear as:</p>
-<pre><code>xRegistry-mymap-org%3Ateam: hr:dept1
+<h3 id="http-header-names">HTTP Header Names <a class="anchor" href="#http-header-names">🔗</a></h3>
+<p>The map-key name character set allows colons (<code>:</code>), but HTTP header names do
+not. A colon in a map-key name MUST therefore be percent-encoded as <code>%3A</code>.
+HTTP field names remain case-insensitive
+(<a href="https://www.rfc-editor.org/rfc/rfc9110#section-5.1">RFC9110, section 5.1</a>).</p>
+<p>Map keys MUST be encoded as follows:</p>
+<ul>
+<li>Encode the original Unicode string as UTF-8, without case changes or Unicode
+normalization. Invalid Unicode MUST generate an error
+(<a href="#header_error">header_error</a>), not replacement characters.</li>
+<li>Emit ASCII letters, digits and the punctuation allowed by the HTTP
+<a href="https://www.rfc-editor.org/rfc/rfc9110#section-5.6.2"><code>tchar</code> grammar</a>
+unchanged, except for <code>%</code>.</li>
+<li>Encode every other byte as <code>%HH</code>, using exactly two hexadecimal digits for
+the byte. This includes literal <code>%</code>, colons and all non-ASCII bytes.
+Hexadecimal letters SHOULD be uppercase.</li>
+</ul>
+<p>For example, <code>{&quot;labels&quot;:{&quot;a:b&quot;:&quot;value&quot;,&quot;a.b&quot;:&quot;other&quot;}}</code> uses these fields:</p>
+<pre><code class="language-yaml">xRegistry-labels.a%3Ab: value
+xRegistry-labels.a.b: other
 </code></pre>
+<p>The following table shows encodings. Rows using <code>custommap</code> illustrate
+additional characters only where an applicable model or extension admits those
+keys; this encoding does not itself permit them.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Map key</th>
+<th>HTTP field name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>labels</code></td>
+<td><code>owner</code></td>
+<td><code>xRegistry-labels.owner</code></td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td><code>a:b</code></td>
+<td><code>xRegistry-labels.a%3Ab</code></td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td><code>a.b</code></td>
+<td><code>xRegistry-labels.a.b</code></td>
+</tr>
+<tr>
+<td><code>custommap</code></td>
+<td><code>A</code></td>
+<td><code>xRegistry-custommap.A</code></td>
+</tr>
+<tr>
+<td><code>custommap</code></td>
+<td><code>a%3a</code></td>
+<td><code>xRegistry-custommap.a%253a</code></td>
+</tr>
+<tr>
+<td><code>custommap</code></td>
+<td><code>a%3A</code></td>
+<td><code>xRegistry-custommap.a%253A</code></td>
+</tr>
+<tr>
+<td><code>custommap</code></td>
+<td><code>café</code></td>
+<td><code>xRegistry-custommap.caf%C3%A9</code></td>
+</tr>
+<tr>
+<td><code>custommap</code></td>
+<td><code>face😀</code></td>
+<td><code>xRegistry-custommap.face%F0%9F%98%80</code></td>
+</tr>
+</tbody>
+</table>
+<p>Receivers MUST decode these field names in this order:</p>
+<ol>
+<li>Validate HTTP field-name syntax and match the <code>xRegistry-</code> prefix. Split at
+the first literal <code>.</code> before decoding the map key.</li>
+<li>Decode the map key's percent escapes exactly once, then decode the resulting
+bytes as UTF-8. Hexadecimal digits of either case and valid but unnecessary
+escapes MUST be accepted. Malformed escapes or invalid UTF-8 MUST generate
+an error (<a href="#header_error">header_error</a>). A plus sign is not a space.</li>
+<li>Do not decode the resulting key again. For example, <code>a%253A</code> decodes to
+<code>a%3A</code>, not <code>a:</code>.</li>
+</ol>
 <h3 id="http-header-values">HTTP Header Values <a class="anchor" href="#http-header-values">🔗</a></h3>
 <p>When data appears in HTTP headers care needs to be taken to ensure that
 only printable characters from the US-ASCII character (U+0021-U+007E range)
