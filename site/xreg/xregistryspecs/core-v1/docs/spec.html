@@ -595,10 +595,10 @@ Alternative serialization formats MAY be defined.</p>
           &quot;compatibilityvalidated&quot;: &lt;BOOLEAN&gt;, ?
           &quot;compatibilityvalidatedreason&quot;: &quot;&lt;STRING&gt;&quot;, ?
 
-          &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?              # If not local
+          &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URI&gt;&quot;, ?              # If not local
           &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If local &amp; inlined &amp; JSON
           &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?        # If local &amp; inlined &amp; ~JSON
-          &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot;, ?                # URL to Resource doc
+          &quot;documenturl&quot;: &quot;&lt;URI&gt;&quot;, ?                # URI of Resource doc
                                                    # End of default Ver attrs
           # Resource-level helper attributes
           &quot;metaurl&quot;: &quot;&lt;URL&gt;&quot;,
@@ -650,10 +650,10 @@ Alternative serialization formats MAY be defined.</p>
               &quot;compatibilityvalidated&quot;: &lt;BOOLEAN&gt;, ?
               &quot;compatibilityvalidatedreason&quot;: &quot;&lt;STRING&gt;&quot;, ?
 
-              &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                # If not local
+              &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URI&gt;&quot;, ?                # If not local
               &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If inlined &amp; JSON
               &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?          # If inlined &amp; ~JSON
-              &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot; ?                   # URL to Resource doc
+              &quot;documenturl&quot;: &quot;&lt;URI&gt;&quot; ?                   # URI of Resource doc
             } *
           }, ?
           &quot;versionsurl&quot;: &quot;&lt;URL&gt;&quot;,
@@ -2642,10 +2642,10 @@ it MUST adhere to the following:</p>
   &quot;ancestorid&quot;: &quot;&lt;STRING&gt;&quot;,
   &quot;contenttype&quot;: &quot;&lt;STRING&gt;&quot;, ?
 
-  &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                # If not local
+  &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URI&gt;&quot;, ?                # If not local
   &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ? # If local &amp; inlined &amp; JSON
   &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?          # If local &amp; inlined &amp; ~JSON
-  &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot;, ?                  # URL to Resource doc
+  &quot;documenturl&quot;: &quot;&lt;URI&gt;&quot;, ?                  # URI of Resource doc
                                              # End of default Ver attributes
   &quot;metaurl&quot;: &quot;&lt;URL&gt;&quot;,
   &quot;meta&quot;: { meta entity }, ?                 # Only if inlined
@@ -3505,10 +3505,10 @@ following:</p>
   &quot;compatibilityvalidated&quot;: &lt;BOOLEAN&gt;, ?
   &quot;compatibilityvalidatedreason&quot;: &quot;&lt;STRING&gt;&quot;, ?
 
-  &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URL&gt;&quot;, ?                  # If not local
+  &quot;&lt;RESOURCE&gt;url&quot;: &quot;&lt;URI&gt;&quot;, ?                  # If not local
   &quot;&lt;RESOURCE&gt;&quot;: ... Resource document ..., ?   # If inlined &amp; JSON
   &quot;&lt;RESOURCE&gt;base64&quot;: &quot;&lt;STRING&gt;&quot;, ?            # If inlined &amp; ~JSON
-  &quot;documenturl&quot;: &quot;&lt;URL&gt;&quot; ?                     # URL to Resource doc
+  &quot;documenturl&quot;: &quot;&lt;URI&gt;&quot; ?                     # URI of Resource doc
 }
 </code></pre>
 <p>Version extension attributes would also appear as additional top-level JSON
@@ -3741,7 +3741,7 @@ the Version. This can happen when
 domain-specific document stored outside of the Registry. In this case
 the server implementation doesn't have access to the document, and
 therefore can not verify it, nor does this specification mandate that it
-be able to access that URL.</li>
+be able to retrieve the document using that locator.</li>
 </ul>
 </li>
 </ul>
@@ -3828,7 +3828,7 @@ server.</li>
 domain-specific document stored outside of the Registry. In this case
 the server implementation doesn't have access to the document, and
 therefore can not verify it, nor does this specification mandate that it
-be able to access that URL.</li>
+be able to retrieve the document using that locator.</li>
 </ul>
 <p>When
 <a href="./model.html#groupsstringresourcesstringstrictvalidation"><code>strictvalidation</code></a><code>is</code>true`, the above conditions MUST generate an error
@@ -3901,10 +3901,9 @@ and <code>modifiedat</code> values MUST be updated accordingly.</li>
 </li>
 <li>
 <p>Description: If the Version's domain-specific document is stored outside of
-the current Registry, then this attribute MUST contain a URL to the
-location where it can be retrieved. If the value of this attribute
-is a well-known identifier that is readily understood by Registry
-clients, and resolves to a common representation of the Version, or
+the current Registry, then this attribute MUST contain a URI referencing the
+document. If the value is a well-known identifier that is readily understood
+by Registry clients and resolves to a common representation of the Version, or
 an item in some private store/cache, rather than a networked document
 location, then it is RECOMMENDED for the value to be a uniform resource
 name (<a href="https://datatracker.ietf.org/doc/html/rfc8141">URN</a>).</p>
@@ -3993,12 +3992,12 @@ is set to <code>false</code>.</li>
 <p>Type: URI</p>
 </li>
 <li>
-<p>Description: This attribute MUST contain the URL to the location of the
-domain-specific document associated with the Version. This attribute is
-meant to be a convenience for consumers such that they can use this value
-to retrieve the domain-specific document regardless of whether it is stored
-locally in the server, or in some external datastore; as well as not needing
-to manually construct a URL without the <code>$details</code> if it is stored locally.</p>
+<p>Description: This attribute MUST contain the URI of the Version's
+domain-specific document. This attribute is meant to be a convenience for
+consumers such that they can use this value to retrieve the domain-specific
+document regardless of whether it is stored locally in the server, or in some
+external datastore; as well as not needing to manually construct a URL
+without the <code>$details</code> if it is stored locally.</p>
 </li>
 <li>
 <p>Constraints:</p>

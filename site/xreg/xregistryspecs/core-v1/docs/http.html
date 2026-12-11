@@ -1462,8 +1462,8 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;                # End of default Version attributes
 xRegistry-metaurl: &lt;URL&gt;                   # Resource-level attributes
 xRegistry-versionsurl: &lt;URL&gt;
@@ -1513,8 +1513,8 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;                # End of requested Version attributes
 Location: &lt;URL&gt; ?
 Content-Location: &lt;URL&gt; ?
@@ -1746,13 +1746,13 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?       # If Resource is not in body
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?       # If Resource is not in body
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
 xRegistry-metaurl: &lt;URL&gt;
 xRegistry-versionsurl: &lt;URL&gt;
 xRegistry-versionscount: &lt;UINTEGER&gt;
-Location: &lt;URL&gt; ?                      # If 303 is returned
+Location: &lt;URI&gt; ?                      # If 303 is returned
 Content-Location: &lt;URL&gt; ?
 Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; ?
 
@@ -1843,8 +1843,8 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
 
 ... Resource document excluded for brevity ... ?
@@ -1877,13 +1877,13 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?       # If Resource is not in body
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?       # If Resource is not in body
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
 xRegistry-metaurl: &lt;URL&gt;
 xRegistry-versionsurl: &lt;URL&gt;
 xRegistry-versionscount: &lt;UINTEGER&gt;
-Location: &lt;URL&gt; ?                      # If 201 or 303 is returned
+Location: &lt;URI&gt; ?                      # If 201 or 303 is returned
 Content-Location: &lt;URL&gt; ?
 Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; ?
 
@@ -2007,8 +2007,8 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
 
 ... Version document excluded for brevity ... ?
@@ -2039,10 +2039,10 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?       # If Resource is not in body
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?       # If Resource is not in body
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
-Location: &lt;URL&gt; ?                      # If 201 or 303 is returned
+Location: &lt;URI&gt; ?                      # If 201 or 303 is returned
 Content-Location: &lt;URL&gt; ?
 Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; ?
 
@@ -2431,9 +2431,9 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
-Location: &lt;URL&gt; ?                        # If 303 is returned
+Location: &lt;URI&gt; ?                        # If 303 is returned
 Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; ?
 
 ... Version document ...                 # If &lt;RESOURCE&gt;url is not set
@@ -2534,8 +2534,8 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
 
 ... Version document excluded for brevity ... ?
@@ -2568,10 +2568,10 @@ xRegistry-formatvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-formatvalidatedreason: &lt;STRING&gt; ?
 xRegistry-compatibilityvalidated: &lt;BOOLEAN&gt; ?
 xRegistry-compatibilityvalidatedreason: &lt;STRING&gt; ?
-xRegistry-&lt;RESOURCE&gt;url: &lt;URL&gt; ?       # If Resource is not in body
-xRegistry-documenturl: &lt;URL&gt;
+xRegistry-&lt;RESOURCE&gt;url: &lt;URI&gt; ?       # If Resource is not in body
+xRegistry-documenturl: &lt;URI&gt;
 xRegistry-detailsurl: &lt;URL&gt;
-Location: &lt;URL&gt; ?                      # If 201 or 303 is returned
+Location: &lt;URI&gt; ?                      # If 201 or 303 is returned
 Content-Location: &lt;URL&gt; ?
 Content-Disposition: &lt;DISPOSITION-TYPE&gt;; filename=&quot;&lt;RID&gt;&quot; ?
 

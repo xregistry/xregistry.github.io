@@ -687,7 +687,7 @@ including one that supports several formats, can import them without ambiguity.<
 <h3 id="82-embeddings-and-links">8.2. Embeddings and Links <a class="anchor" href="#82-embeddings-and-links">🔗</a></h3>
 <p>In a serialized registry representation, a document Resource can carry its
 document as an <a href="./spec.html#resource-attribute">embedded JSON value</a>, a
-<a href="./spec.html#resourcebase64-attribute">base64-encoded value</a>, or an <a href="./spec.html#resourceurl-attribute">external URL
+<a href="./spec.html#resourcebase64-attribute">base64-encoded value</a>, or an <a href="./spec.html#resourceurl-attribute">external URI
 reference</a>. These are serialization choices;
 they do not prescribe how the server stores the document.</p>
 <p>In JSON, documents that are valid JSON can appear directly in <code>&lt;RESOURCE&gt;</code>;
@@ -696,12 +696,13 @@ written as JSON can appear in <code>schema</code>, while a Protobuf schema writt
 is base64 encoded in <code>schemabase64</code>. The <code>contenttype</code> attribute identifies the
 document's media type.</p>
 <p>You can also refer to the target document through a <code>&lt;RESOURCE&gt;url</code> attribute.
-The URL can identify an HTTP resource or a file-system location, which allows
-documents in an existing registry or public repository to remain in place. The
-<code>format</code> and <code>contenttype</code> information still needs to exist in xRegistry so
-that clients can interpret the document before resolving it. The registry does
-not resolve the URL or load the content; clients do that. API servers can also
-use external links when proxying content from non-xRegistry registries; see
+The URI can be a URL to an HTTP resource or a file-system location, or a URN
+that clients recognize. This lets documents in an existing registry or public
+repository remain in place. The <code>format</code> and <code>contenttype</code> information still
+needs to exist in xRegistry so that clients can interpret the document before
+resolving the URI. The registry does not resolve the URI or load the content;
+clients do that. API servers can also use external links when proxying content
+from non-xRegistry registries; see
 <a href="#831-storage-and-data-source-choices">Storage and data-source choices</a>.</p>
 <h3 id="83-federation">8.3. Federation <a class="anchor" href="#83-federation">🔗</a></h3>
 <p>xRegistry does not define a synchronization API. A client can read data from
