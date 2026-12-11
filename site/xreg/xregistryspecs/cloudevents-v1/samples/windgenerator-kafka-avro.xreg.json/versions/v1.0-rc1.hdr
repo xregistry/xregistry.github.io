@@ -9,6 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-sampleid:windgenerator-kafka-avro.xreg.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/windgenerator-kafka-avro.xreg.json/versions/v1.0-rc1
-xregistry-txid:f8ab8757f6204d08
+xregistry-txid:be936b887a874cc8
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/samples/windgenerator-kafka-avro.xreg.json/versions/v1.0-rc1

@@ -1055,8 +1055,8 @@ definitions are implied by the CloudEvents specification.</li>
 <li>The <code>specversion</code> attribute is implied by the message envelope and is
 OPTIONAL. If present, it MUST be declared with a <code>string</code> type and set to the
 value &quot;1.0&quot;.</li>
-<li>The <code>type</code>, <code>id</code>, and <code>source</code> attributes implicitly have the <code>required</code> flag
-set to <code>true</code> and MUST NOT be declared as <code>required: false</code>.</li>
+<li>The <code>specversion</code>, <code>type</code>, <code>id</code>, and <code>source</code> attributes implicitly have the
+<code>required</code> flag set to <code>true</code> and MUST NOT be declared as <code>required: false</code>.</li>
 <li>The <code>id</code> attribute's <code>value</code> SHOULD NOT be defined.</li>
 <li>The <code>time</code> attribute's <code>value</code> MUST default to <code>0000-01-01T00:00:00Z</code>
 (&quot;current time&quot;) and SHOULD NOT be declared with a different value.</li>
@@ -1529,7 +1529,7 @@ indicate whether the property is supported for the respective MQTT version.</p>
 <td><code>integer</code></td>
 <td>no</td>
 <td>yes</td>
-<td>Message expiry interval</td>
+<td>Message expiry interval in seconds</td>
 </tr>
 <tr>
 <td><code>response_topic</code></td>
