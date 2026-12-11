@@ -696,8 +696,10 @@ request.</p>
 <h3 id="design-json-schema-keyword">Design: JSON <code>$schema</code> keyword <a class="anchor" href="#design-json-schema-keyword">🔗</a></h3>
 <p>Any JSON xRegistry metadata message that represents a single entity (i.e. not
 a map) MAY include a top-level &quot;$schema&quot; attribute that points to a JSON Schema
-document that describes the message contents. These notations can be used or
-ignored by receivers of these messages. There is no requirement for
+document that describes the message contents. A JSON <code>model</code> or <code>modelsource</code>
+document MAY also include a top-level <code>$schema</code> member. Its value is a URI
+reference to a JSON Schema that describes that form of the Registry model.</p>
+<p>Receivers can use or ignore these notations. There is no requirement for
 implementations of this specification to persist these values, to include them
 in responses or to use this information.</p>
 <h3 id="design-implicit-creation-of-parent-entities">Design: Implicit Creation of Parent Entities <a class="anchor" href="#design-implicit-creation-of-parent-entities">🔗</a></h3>

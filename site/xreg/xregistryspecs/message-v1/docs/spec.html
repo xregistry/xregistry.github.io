@@ -1005,7 +1005,7 @@ correspond directly to the CloudEvents context attributes.</p>
 <p>As with the <a href="https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md">CloudEvents specification</a>, the attributes form a
 flat list and extension attributes are allowed. Attribute names are restricted
 to lower-case alphanumerical characters without separators.</p>
-<p>The base attributes are defined as follows:</p>
+<p>The default declaration types for the base attributes are:</p>
 <table>
 <thead>
 <tr>
@@ -1068,12 +1068,14 @@ if absent.</li>
 <a href="#dataschema"><code>dataschema</code></a> attribute of the message definition if
 absent. If present, the value MUST match the <code>dataschemauri</code> attribute of the
 message definition.</li>
-<li>The <code>type</code> of the property definition defaults to the Core type
-corresponding to the <a href="https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md#type-system">CloudEvents type</a> for the attribute,
-if any. The <code>type</code> MAY be changed to further constrain the attribute using
-a Core data type. For instance, the <code>source</code> type <code>uri</code> MAY be changed to
-<code>uritemplate</code>, or the <code>subject</code> type <code>string</code> MAY be constrained to a <code>uri</code>.
-If no CloudEvents type definition exists, the default value MUST be <code>string</code>.</li>
+<li>For the attributes in the table, an omitted declaration <code>type</code> uses the
+listed default. For other attributes, it defaults to the Core type
+corresponding to the <a href="https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md#type-system">CloudEvents type</a>, if defined,
+and to <code>string</code> otherwise.</li>
+<li>A declaration MAY use a different Core type to constrain the attribute.
+For example, a declaration MAY use <code>uri</code> instead of <code>uritemplate</code> for a
+<code>source</code> that does not use placeholders, or constrain <code>subject</code> to <code>uri</code>.
+The resulting attribute value still follows the CloudEvents rules.</li>
 </ul>
 <p>The values of all <code>string</code> and <code>uritemplate</code>-typed attributes MAY contain
 placeholders using the <a href="https://www.rfc-editor.org/rfc/rfc6570">RFC6570</a> Level 1 URI Template syntax. When the
@@ -1097,8 +1099,8 @@ a message (see the <a href="./model.json">model file</a> for the complete defini
     &quot;type&quot;: &quot;string&quot;
   },
   &quot;source&quot;: {
-    &quot;value&quot;: &quot;&lt;STRING&gt;&quot;, ?
-    &quot;type&quot;: &quot;string&quot;
+    &quot;value&quot;: &quot;&lt;URITEMPLATE&gt;&quot;, ?
+    &quot;type&quot;: &quot;uritemplate&quot;
   },
   &quot;subject&quot;: {
     &quot;value&quot;: &quot;&lt;STRING&gt;&quot;, ?
@@ -1141,7 +1143,7 @@ attribute value is <code>https://example.com/schemas/com.example.myevent.json</c
     },
     &quot;time&quot;: {
       &quot;required&quot;: true
-    },
+    }
   },
   &quot;dataschemaformat&quot;: &quot;JsonSchema/draft-07&quot;,
   &quot;dataschemauri&quot;: &quot;https://example.com/schemas/com.example.myevent.json&quot;
