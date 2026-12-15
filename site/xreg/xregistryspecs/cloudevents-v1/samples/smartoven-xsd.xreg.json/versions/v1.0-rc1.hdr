@@ -9,6 +9,6 @@ xregistry-isdefault:true
 xregistry-modifiedat:2000-01-01T12:00:00.00Z
 xregistry-sampleid:smartoven-xsd.xreg.json
 xregistry-self:https://xregistry.io/xreg/xregistryspecs/cloudevents-v1/samples/smartoven-xsd.xreg.json/versions/v1.0-rc1
-xregistry-txid:b817b4f1b89046db
+xregistry-txid:81fe9a9c90f94749
 xregistry-versionid:v1.0-rc1
 xregistry-xid:/xregistryspecs/cloudevents-v1/samples/smartoven-xsd.xreg.json/versions/v1.0-rc1

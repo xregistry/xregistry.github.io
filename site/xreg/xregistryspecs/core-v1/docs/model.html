@@ -50,6 +50,7 @@
 <!-- words: compat validatecompatibility validateformat strictvalidation -->
 <!-- words: compatibilityvalidated formatvalidated -->
 <!-- words: validators matchversions -->
+<!-- words: casefolding ucd -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This document describes the xRegistry model definition language that is used
 to define custom Groups and Resources for use within an xRegistry.</p>
@@ -592,14 +593,25 @@ the map.</p>
 <li>
 <p>This map can be used to conditionally include additional
 attribute definitions based on the runtime value of the current attribute.
-If the string serialization of the runtime value of this attribute matches
-the <code>ifvalues</code> key (case-insensitive), then the <code>siblingattributes</code> MUST be
-included in the model as siblings to this attribute.</p>
-<p>While maps will automatically prevent two entries
-with the same key, they will not prevent two entries that only differ
-in case. Therefore, during a model update, servers MUST ensure that no
-two entries are the same irrespective of case, otherwise an
-error (<a href="./spec.html#model_error">model_error</a>) MUST be generated.</p>
+If the string serialization of the runtime value matches an <code>ifvalues</code>
+key under the following rules, its <code>siblingattributes</code> MUST be included
+in the model as siblings to this attribute:</p>
+<ul>
+<li>If both strings contain only ASCII characters, fold <code>A</code> through <code>Z</code>
+to <code>a</code> through <code>z</code> and compare the results. An ASCII string never
+matches a non-ASCII string. For example, <code>KAFKA</code> matches <code>kafka</code>, not
+<code>\u212AAFKA</code> (with U+212A KELVIN SIGN as its first character).</li>
+<li>Otherwise, compare corresponding Unicode code points using Default
+Case Folding (the <code>C</code> and <code>F</code> mappings in the
+<a href="https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt">Unicode 17.0.0 case-folding data</a>).
+Both inputs MUST have the same number of code points, and each
+corresponding pair MUST have equal folded forms. Do not normalize
+either string or concatenate the results of folding different code
+points.</li>
+</ul>
+<p>During a model update, the server MUST reject two keys in the same
+<code>ifvalues</code> map that match under these rules, even if they are spelled
+differently, with a <a href="./spec.html#model_error"><code>model_error</code></a>.</p>
 <p>If attribute's <code>enum</code> aspect is not empty and its <code>strict</code> aspect is <code>true</code>
 then this map MUST NOT contain any value that is not specified in the <code>enum</code>
 array.</p>

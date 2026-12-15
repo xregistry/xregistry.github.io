@@ -55,6 +55,7 @@
 <!-- words: href schemaregistry missingschema webpage -->
 <!-- words: bnvsba documenturl -->
 <!-- words: stringtemplate -->
+<!-- words: casefolding ucd -->
 <h2 id="abstract">Abstract <a class="anchor" href="#abstract">🔗</a></h2>
 <p>This specification defines an extensible model for managing metadata
 registries. The metadata artifacts can be for any purpose, such as schemas
@@ -2072,7 +2073,9 @@ lack of support for that feature. However, absence, presence, or configuration
 values of a feature in the map MAY vary based on the authorization level of
 the client making the request.</p>
 <p>The list of values for the arrays MUST be case-insensitive and MAY include
-extension values.</p>
+extension values. When matching an ASCII token defined by this specification
+or a domain specification, fold ASCII <code>A</code> through <code>Z</code> to <code>a</code> through <code>z</code>.
+A string containing a non-ASCII character does not match that token.</p>
 <p>For clarity, servers MUST include all supported capabilities in the
 serialization, even if they are set to their default values or have empty
 lists.</p>
@@ -4501,8 +4504,17 @@ impacts how the comparisons are done:</p>
 numerics MUST NOT be treated as strings for comparison.</li>
 <li>For string attributes, the following rules apply:
 <ul>
-<li>The strings MUST be compared in a case-insensitive manner.</li>
-<li>It is STRONGLY RECOMMENDED to use Unicode collation based on en-US.</li>
+<li>For equality, compare the strings after Unicode Default Case Folding
+(the <code>C</code> and <code>F</code> mappings in the
+<a href="https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt">Unicode 17.0.0 case-folding data</a>).
+Apply the fold to the whole string. The folded strings MUST match
+exactly, without normalization or locale-specific rules. For a wildcard
+comparison, identify the wildcards and escapes before folding the
+literal text.</li>
+<li>Equal folded strings MUST compare equal for ordering. For other values,
+Unicode collation based on en-US is STRONGLY RECOMMENDED. Servers MAY
+order unequal folded strings differently, but this MUST NOT change
+filter equality.</li>
 <li>See the next paragraph for information about use of wildcards.</li>
 </ul>
 </li>
