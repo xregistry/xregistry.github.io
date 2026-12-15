@@ -145,9 +145,17 @@ exposed as events. These changes could be the result of an end-user interaction
 with the Registry, or due to some other (possibly internal) processing of
 the Registry data.</p>
 <p>If an entity is created in an interaction, and then modified due to some other
-processing within the same interaction, just a single <code>created</code> event MUST be
-generated, not an additional <code>updated</code> event. For example, creating a Resource
-with multiple Versions via a single <code>PUT</code> yields just one event (<code>created</code>).</p>
+processing within the same interaction, a single <code>created</code> event MUST be
+generated for that entity, not an additional <code>updated</code> event. This does not
+suppress a <code>deprecated</code> event for that entity when its trigger is met. For
+example, creating a Resource with multiple Versions via a single <code>PUT</code> yields
+a Resource <code>created</code> event, not a Resource <code>updated</code> event for each Version.</p>
+<p>For example, creating a Group with <code>deprecated</code> set generates Group
+<code>created</code> and <code>deprecated</code> events. Creating a Resource with <code>meta.deprecated</code>
+set generates Resource <code>created</code> and <code>deprecated</code> events. Neither generates
+an <code>updated</code> event for the newly created entity. Changing deprecation on an
+existing Group or Resource generates <code>updated</code> and <code>deprecated</code> events for
+that entity. Events for other entities in those interactions are unchanged.</p>
 <p>The following sections specify the payload attributes defined for xRegistry
 events. Implementations MAY define additional attributes.</p>
 <p>Notes about the use of CloudEvents:</p>
@@ -447,8 +455,10 @@ events.</p>
 <p>MUST be generated when a Resource is created or deleted. To see which
 specific Resources were impacted, the <code>io.xregistry.resource.created</code> and
 <code>io.xregistry.resource.deleted</code> events would need to be examined.</p>
-<p>This MUST include any updates to the <code>deprecated</code> sub-object, even
-though a <code>io.xregistry.group.deprecated</code> event is also generated.</p>
+</li>
+<li>
+<p>MUST also be generated when the <code>deprecated</code> sub-object of an existing
+Group is changed.</p>
 </li>
 </ul>
 </li>
@@ -461,7 +471,8 @@ any of its attributes are updated. Note, deleting the <code>deprecated</code>
 sub-object in a production environment is discouraged.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.group.updated</code> event MUST also be generated.</p>
+<p>If the Group is not created in the same interaction, an
+<code>io.xregistry.group.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
@@ -513,8 +524,8 @@ would need to be examined.</p>
 </li>
 <li>
 <p>A Resource's <code>meta</code> sub-object is update.</p>
-<p>This MUST include any updates to the <code>deprecated</code> sub-object, even though
-a <code>io.xregistry.resource.deprecated</code> event is also generated.</p>
+<p>For an existing Resource, this includes changes to the <code>deprecated</code>
+sub-object.</p>
 <p>Note that a <code>io.xregistry.version.updated</code> event MUST NOT be generated
 for either the prior or new default Version due to the default Version
 changing despite their <code>isdefault</code> attributes changing. See the
@@ -541,7 +552,8 @@ deleted, or when any of its attributes are updated. Note, deleting the
 <code>meta.deprecated</code> sub-object in a production environment is discouraged.</p>
 </li>
 <li>
-<p>An <code>io.xregistry.resource.updated</code> event MUST also be generated.</p>
+<p>If the Resource is not created in the same interaction, an
+<code>io.xregistry.resource.updated</code> event MUST also be generated.</p>
 </li>
 </ul>
 </li>
