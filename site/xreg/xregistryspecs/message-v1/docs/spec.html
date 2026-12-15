@@ -1285,12 +1285,17 @@ as defined below:</p>
 </tbody>
 </table>
 <p>As in AMQP, all sections and properties are OPTIONAL.</p>
-<p>Values of <code>string</code>, <code>stringtemplate</code>, <code>uri</code>, and <code>uritemplate</code> properties
-MAY contain placeholders as described under <a href="#value"><code>value</code></a>.</p>
+<p>Template values MAY contain placeholders as described under <a href="#value"><code>value</code></a>.</p>
 <p>The custom <code>application-properties</code>, <code>message-annotations</code>,
 <code>delivery-annotations</code>, and <code>footer</code> maps support <code>stringtemplate</code> for
 text templates and <code>uritemplate</code> for URI templates. Both produce AMQP
 string values; the declaration type controls template expansion.</p>
+<p>These maps also support <code>uri</code> and <code>url</code> for literal values. When present,
+the <code>value</code> MUST conform to its declared <a href="./../../core-v1/docs/spec.html#data-types">Core type</a>.
+For example, <code>urn:example:asset:pump</code> can be declared as <code>uri</code> but not <code>url</code>,
+while <code>https://example.com/assets/pump</code> can be declared as either. Neither type
+expands placeholders or changes the AMQP string encoding. A generated schema
+can validate the <code>type</code> name but does not check the <code>value</code> against it.</p>
 <p>Example for an AMQP 1.0 message type that declares a fixed <code>subject</code> (analogous
 to CloudEvents' <code>type</code>), a custom property, and a <code>content-type</code> of
 <code>application/json</code> without declaring a schema reference in the message
